@@ -39,12 +39,6 @@ jobs:
           with open(p, "r", encoding="utf-8") as f:
               xml = f.read()
           xml = xml.replace('android:label="megacalc"', 'android:label="ماشین‌حساب فضایی‌ها"')
-          if "android.permission.INTERNET" not in xml:
-              xml = xml.replace(
-                  "<application",
-                  '    <uses-permission android:name="android.permission.INTERNET"/>\n    <application',
-                  1
-              )
           if "<queries>" not in xml:
               queries = (
                   "    <queries>\n"
