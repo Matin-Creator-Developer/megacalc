@@ -6,3 +6,11 @@ build/
 .dart_tool/
 .packages
 editor.py
+
+.cf_config
+worker.js
+cf.py
+mc.py
+key_b64.txt
+error_logs.txt
+linter.py

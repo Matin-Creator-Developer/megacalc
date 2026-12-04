@@ -1,10 +1,8 @@
-import 'dart:async';
-import 'dart:io';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:video_player/video_player.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,18 +30,55 @@ class _BigDecimal {
   final BigInt val;
   final int scale;
   const _BigDecimal(this.val, this.scale);
-}
 
-class _Token {
-  final bool isOp;
-  final String? op;
-  final _BigDecimal? bd;
-  const _Token.num(this.bd)
-      : isOp = false,
-        op = null;
-  const _Token.op(this.op)
-      : isOp = true,
-        bd = null;
+  double toDouble() {
+    if (val == BigInt.zero) return 0.0;
+    final s = _formatStatic(this);
+    return double.tryParse(s) ?? double.infinity;
+  }
+
+  static _BigDecimal fromDouble(double d) {
+    if (d.isNaN || d.isInfinite) throw Exception("MATH_ERR");
+    if (d == 0.0) return _BigDecimal(BigInt.zero, 0);
+    // حذف خطای اعشاری خیلی ریز مثل 1e-16
+    if (d.abs() < 1e-12) return _BigDecimal(BigInt.zero, 0);
+    String s = d.toStringAsFixed(10);
+    s = s.replaceFirst(RegExp(r'\.?0+$'), '');
+    return _parseStatic(s);
+  }
+
+  static _BigDecimal _parseStatic(String str) {
+    BigInt sign = BigInt.one;
+    if (str.startsWith('-')) {
+      sign = -BigInt.one;
+      str = str.substring(1);
+    } else if (str.startsWith('+')) {
+      str = str.substring(1);
+    }
+    final parts = str.split('.');
+    final intPart = parts[0].isEmpty ? "0" : parts[0];
+    final fracPart = parts.length > 1 ? parts[1] : "";
+    final scale = fracPart.length;
+    var combined = (intPart + fracPart).replaceFirst(RegExp(r'^0+'), '');
+    if (combined.isEmpty) combined = "0";
+    return _BigDecimal(sign * BigInt.parse(combined), scale);
+  }
+
+  static String _formatStatic(_BigDecimal bd) {
+    final isNeg = bd.val.isNegative;
+    final v = isNeg ? -bd.val : bd.val;
+    var s = v.toString();
+    if (bd.scale > 0) {
+      if (s.length <= bd.scale) {
+        s = "0.${"0" * (bd.scale - s.length)}$s";
+      } else {
+        final cut = s.length - bd.scale;
+        s = "${s.substring(0, cut)}.${s.substring(cut)}";
+      }
+      s = s.replaceFirst(RegExp(r'\.?0+$'), '');
+    }
+    return (isNeg && s != "0" ? "-" : "") + s;
+  }
 }
 
 class _ScalePart {
@@ -53,168 +88,281 @@ class _ScalePart {
   const _ScalePart(this.value, this.unit, this.highTier);
 }
 
-class _OfflineVideoGate extends StatefulWidget {
-  final Color neonCyan;
-  final Color neonPurple;
-  final bool isCheckingNet;
-  final VoidCallback onRetry;
-
-  const _OfflineVideoGate({
-    required this.neonCyan,
-    required this.neonPurple,
-    required this.isCheckingNet,
-    required this.onRetry,
-  });
-
-  @override
-  State<_OfflineVideoGate> createState() => _OfflineVideoGateState();
+class _HistoryItem {
+  final String expr;
+  final String result;
+  const _HistoryItem(this.expr, this.result);
 }
 
-class _OfflineVideoGateState extends State<_OfflineVideoGate> {
-  late VideoPlayerController _controller;
-  bool _initialized = false;
-  bool _isPlaying = false;
+class _ExprParser {
+  final String src;
+  final bool isDeg;
+  int pos = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    _initVideo();
+  _ExprParser(this.src, this.isDeg);
+
+  _BigDecimal parse() {
+    final res = _parseAddSub();
+    return res;
   }
 
-  Future<void> _initVideo() async {
-    _controller = VideoPlayerController.asset('assets/spacial_calculator.mp4');
-    await _controller.initialize();
-    await _controller.setLooping(false);
-    await _controller.setVolume(1.0); // متصل به ولوم مدیای گوشی کاربر
-    _controller.addListener(_onVideoTick);
-    if (!mounted) return;
-    setState(() {
-      _initialized = true;
-      _isPlaying = true;
-    });
-    await _controller.play();
-  }
+  String _peek() => pos < src.length ? src[pos] : '';
 
-  void _onVideoTick() {
-    if (!mounted) return;
-    final playing = _controller.value.isPlaying;
-    if (playing != _isPlaying) {
-      setState(() => _isPlaying = playing);
+  bool _matchStr(String s) {
+    if (src.startsWith(s, pos)) {
+      pos += s.length;
+      return true;
     }
+    return false;
   }
 
-  Future<void> _replayVideo() async {
-    if (!_initialized) return;
-    await _controller.seekTo(Duration.zero);
-    await _controller.setVolume(1.0);
-    await _controller.play();
-    if (mounted) {
-      setState(() => _isPlaying = true);
+  _BigDecimal _parseAddSub() {
+    var left = _parseMulDiv();
+    while (pos < src.length) {
+      final ch = _peek();
+      if (ch == '+') {
+        pos++;
+        left = _addBD(left, _parseMulDiv());
+      } else if (ch == '-') {
+        pos++;
+        left = _subBD(left, _parseMulDiv());
+      } else {
+        break;
+      }
     }
+    return left;
   }
 
-  @override
-  void dispose() {
-    _controller.removeListener(_onVideoTick);
-    _controller.dispose();
-    super.dispose();
+  _BigDecimal _parseMulDiv() {
+    var left = _parseUnary();
+    while (pos < src.length) {
+      final ch = _peek();
+      if (ch == '×' || ch == '*') {
+        pos++;
+        left = _mulBD(left, _parseUnary());
+      } else if (ch == '÷' || ch == '/') {
+        pos++;
+        left = _divBD(left, _parseUnary());
+      } else if (ch == '(' ||
+          ch == 'π' ||
+          ch == 'e' ||
+          ch == '√' ||
+          RegExp(r'[a-z]').hasMatch(ch)) {
+        // ضرب ضمنی مثل 2π یا 2(3+4)
+        left = _mulBD(left, _parseUnary());
+      } else {
+        break;
+      }
+    }
+    return left;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: Colors.black,
-      child: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Center(
-                child: _initialized
-                    ? InteractiveViewer(
-                        minScale: 1.0,
-                        maxScale: 4.0,
-                        child: AspectRatio(
-                          aspectRatio: 9 / 16,
-                          child: VideoPlayer(_controller),
-                        ),
-                      )
-                    : const CircularProgressIndicator(
-                        color: Color(0xFF00F5D4),
-                      ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
-              child: Row(
-                children: [
-                  Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: _replayVideo,
-                      borderRadius: BorderRadius.circular(16),
-                      child: Ink(
-                        height: 52,
-                        width: 56,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF111827),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: _isPlaying
-                                ? widget.neonPurple.withOpacity(0.55)
-                                : widget.neonCyan,
-                            width: 2,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.play_arrow_rounded,
-                          color: _isPlaying
-                              ? widget.neonPurple
-                              : widget.neonCyan,
-                          size: 32,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: SizedBox(
-                      height: 52,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: widget.neonCyan,
-                          foregroundColor: const Color(0xFF070A12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        onPressed:
-                            widget.isCheckingNet ? null : widget.onRetry,
-                        child: widget.isCheckingNet
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: Color(0xFF070A12),
-                                ),
-                              )
-                            : const Text(
-                                'تلاش مجدد',
-                                style: TextStyle(
-                                  fontSize: 15.5,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  _BigDecimal _parseUnary() {
+    if (_peek() == '+') {
+      pos++;
+      return _parseUnary();
+    }
+    if (_peek() == '-') {
+      pos++;
+      final v = _parseUnary();
+      return _BigDecimal(-v.val, v.scale);
+    }
+    return _parsePower();
+  }
+
+  _BigDecimal _parsePower() {
+    var base = _parsePostfix();
+    if (_peek() == '^') {
+      pos++;
+      final exp = _parseUnary();
+      return _powBD(base, exp);
+    }
+    return base;
+  }
+
+  _BigDecimal _parsePostfix() {
+    var val = _parsePrimary();
+    while (pos < src.length) {
+      final ch = _peek();
+      if (ch == '!') {
+        pos++;
+        val = _factBD(val);
+      } else if (ch == '%') {
+        pos++;
+        val = _divBD(val, _BigDecimal(BigInt.from(100), 0));
+      } else {
+        break;
+      }
+    }
+    return val;
+  }
+
+  _BigDecimal _parsePrimary() {
+    if (_peek() == '(') {
+      pos++;
+      final val = _parseAddSub();
+      if (_peek() == ')') pos++;
+      return val;
+    }
+    if (_matchStr('π')) {
+      return _BigDecimal._parseStatic('3.1415926535');
+    }
+    if (_matchStr('e')) {
+      return _BigDecimal._parseStatic('2.7182818284');
+    }
+    if (_matchStr('√')) {
+      final inner = _parsePrimary();
+      return _sqrtBD(inner);
+    }
+    for (final fn in ['sin', 'cos', 'tan', 'log', 'ln']) {
+      if (_matchStr(fn)) {
+        final arg = _parsePrimary();
+        return _applyFunc(fn, arg);
+      }
+    }
+
+    // خواندن عدد
+    final start = pos;
+    while (pos < src.length && RegExp(r'[\d.]').hasMatch(src[pos])) {
+      pos++;
+    }
+    if (start == pos) {
+      return _BigDecimal(BigInt.zero, 0);
+    }
+    return _BigDecimal._parseStatic(src.substring(start, pos));
+  }
+
+  _BigDecimal _applyFunc(String fn, _BigDecimal arg) {
+    final d = arg.toDouble();
+    final rad = isDeg ? d * math.pi / 180.0 : d;
+    double out;
+    switch (fn) {
+      case 'sin':
+        out = math.sin(rad);
+        break;
+      case 'cos':
+        out = math.cos(rad);
+        break;
+      case 'tan':
+        if (isDeg && (d % 180 == 90 || d % 180 == -90)) {
+          throw Exception("MATH_ERR");
+        }
+        out = math.tan(rad);
+        break;
+      case 'log':
+        if (d <= 0) throw Exception("MATH_ERR");
+        out = math.log(d) / math.ln10;
+        break;
+      case 'ln':
+        if (d <= 0) throw Exception("MATH_ERR");
+        out = math.log(d);
+        break;
+      default:
+        out = d;
+    }
+    return _BigDecimal.fromDouble(out);
+  }
+
+  static _BigDecimal _normalize(_BigDecimal bd) {
+    if (bd.val == BigInt.zero) return _BigDecimal(BigInt.zero, 0);
+    var v = bd.val;
+    var s = bd.scale;
+    final ten = BigInt.from(10);
+    while (s > 0 && v % ten == BigInt.zero) {
+      v = v ~/ ten;
+      s--;
+    }
+    return _BigDecimal(v, s);
+  }
+
+  static _BigDecimal _addBD(_BigDecimal a, _BigDecimal b) {
+    final maxS = a.scale > b.scale ? a.scale : b.scale;
+    final vA = a.val * BigInt.from(10).pow(maxS - a.scale);
+    final vB = b.val * BigInt.from(10).pow(maxS - b.scale);
+    return _normalize(_BigDecimal(vA + vB, maxS));
+  }
+
+  static _BigDecimal _subBD(_BigDecimal a, _BigDecimal b) {
+    return _addBD(a, _BigDecimal(-b.val, b.scale));
+  }
+
+  static _BigDecimal _mulBD(_BigDecimal a, _BigDecimal b) {
+    return _normalize(_BigDecimal(a.val * b.val, a.scale + b.scale));
+  }
+
+  static _BigDecimal _divBD(_BigDecimal a, _BigDecimal b) {
+    if (b.val == BigInt.zero) throw Exception("DIV_ZERO");
+    const extraPrecision = 10;
+    final scaleDiff = (b.scale - a.scale) + extraPrecision;
+    var num = a.val;
+    var den = b.val;
+    if (scaleDiff >= 0) {
+      num = num * BigInt.from(10).pow(scaleDiff);
+    } else {
+      den = den * BigInt.from(10).pow(-scaleDiff);
+    }
+    return _normalize(_BigDecimal(num ~/ den, extraPrecision));
+  }
+
+  static _BigDecimal _powBD(_BigDecimal base, _BigDecimal exp) {
+    final nExp = _normalize(exp);
+    // توان صحیح و غیرمنفی: محاسبه دقیق با BigInt
+    if (nExp.scale == 0 && !nExp.val.isNegative) {
+      if (nExp.val > BigInt.from(5000)) {
+        throw Exception("TOO_BIG");
+      }
+      final eInt = nExp.val.toInt();
+      if (eInt == 0) return _BigDecimal(BigInt.one, 0);
+      final nBase = _normalize(base);
+      // جلوگیری از قفل شدن رم گوشی روی اعداد نجومی
+      if (nBase.val.toString().length * eInt > 20000) {
+        throw Exception("TOO_BIG");
+      }
+      return _normalize(_BigDecimal(nBase.val.pow(eInt), nBase.scale * eInt));
+    }
+    // توان منفی یا اعشاری: محاسبه با double
+    final res = math.pow(base.toDouble(), exp.toDouble()).toDouble();
+    return _BigDecimal.fromDouble(res);
+  }
+
+  static _BigDecimal _factBD(_BigDecimal a) {
+    final n = _normalize(a);
+    if (n.scale != 0 || n.val.isNegative) {
+      throw Exception("MATH_ERR");
+    }
+    if (n.val > BigInt.from(2000)) {
+      throw Exception("TOO_BIG");
+    }
+    final limit = n.val.toInt();
+    var res = BigInt.one;
+    for (int i = 2; i <= limit; i++) {
+      res *= BigInt.from(i);
+    }
+    return _BigDecimal(res, 0);
+  }
+
+  static _BigDecimal _sqrtBD(_BigDecimal a) {
+    if (a.val.isNegative) throw Exception("MATH_ERR");
+    if (a.val == BigInt.zero) return _BigDecimal(BigInt.zero, 0);
+    // روش نیوتن با دقت ۱۰ رقم اعشار برای اعداد هرچقدر بزرگ!
+    const prec = 10;
+    final shift = (2 * prec) - a.scale;
+    BigInt scaled;
+    if (shift >= 0) {
+      scaled = a.val * BigInt.from(10).pow(shift);
+    } else {
+      scaled = a.val ~/ BigInt.from(10).pow(-shift);
+    }
+    if (scaled == BigInt.zero) return _BigDecimal(BigInt.zero, 0);
+    // حدس اولیه سریع
+    final bitLen = scaled.bitLength;
+    var x = BigInt.one << ((bitLen + 1) >> 1);
+    while (true) {
+      final y = (x + (scaled ~/ x)) >> 1;
+      if (y >= x) break;
+      x = y;
+    }
+    return _normalize(_BigDecimal(x, prec));
   }
 }
 
@@ -225,8 +373,7 @@ class CalculatorScreen extends StatefulWidget {
   State<CalculatorScreen> createState() => _CalculatorScreenState();
 }
 
-class _CalculatorScreenState extends State<CalculatorScreen>
-    with WidgetsBindingObserver {
+class _CalculatorScreenState extends State<CalculatorScreen> {
   static const List<String> _scaleNames = [
     "",
     "هزار",
@@ -256,59 +403,15 @@ class _CalculatorScreenState extends State<CalculatorScreen>
   String _lastCleanResult = "0";
   String _displayResult = "= 0";
   bool _isLight = false;
-  bool _divByZero = false;
-
-  bool _isOnline = true;
-  bool _isCheckingNet = true;
-  Timer? _netTimer;
+  bool _isScientific = false;
+  bool _isDeg = true;
+  String? _errorMsg;
+  final List<_HistoryItem> _history = [];
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _loadTheme();
-    _checkInternet();
-    _netTimer = Timer.periodic(
-      const Duration(seconds: 12),
-      (_) => _checkInternet(silent: true),
-    );
-  }
-
-  @override
-  void dispose() {
-    _netTimer?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _checkInternet(silent: true);
-    }
-  }
-
-  Future<void> _checkInternet({bool silent = false}) async {
-    if (!silent && mounted) {
-      setState(() => _isCheckingNet = true);
-    }
-    bool connected = false;
-    for (final host in ['cafebazaar.ir', 'myket.ir', 'aparat.com']) {
-      try {
-        final res = await InternetAddress.lookup(host)
-            .timeout(const Duration(seconds: 3));
-        if (res.isNotEmpty && res[0].rawAddress.isNotEmpty) {
-          connected = true;
-          break;
-        }
-      } catch (_) {}
-    }
-    if (mounted) {
-      setState(() {
-        _isOnline = connected;
-        _isCheckingNet = false;
-      });
-    }
   }
 
   Future<void> _loadTheme() async {
@@ -333,6 +436,8 @@ class _CalculatorScreenState extends State<CalculatorScreen>
   Color get _btnBg => _isLight ? Colors.white : const Color(0xFF162035);
   Color get _btnOpBg =>
       _isLight ? const Color(0xFFF3E8FF) : const Color(0xFF231942);
+  Color get _btnSciBg =>
+      _isLight ? const Color(0xFFE0F2FE) : const Color(0xFF132238);
   Color get _neonCyan =>
       _isLight ? const Color(0xFF0D9488) : const Color(0xFF00F5D4);
   Color get _neonPurple =>
@@ -378,131 +483,18 @@ class _CalculatorScreenState extends State<CalculatorScreen>
     });
   }
 
-  _BigDecimal _parseBD(String str) {
-    BigInt sign = BigInt.one;
-    if (str.startsWith('-')) {
-      sign = -BigInt.one;
-      str = str.substring(1);
-    } else if (str.startsWith('+')) {
-      str = str.substring(1);
-    }
-    final parts = str.split('.');
-    final intPart = parts[0].isEmpty ? "0" : parts[0];
-    final fracPart = parts.length > 1 ? parts[1] : "";
-    final scale = fracPart.length;
-    var combined = (intPart + fracPart).replaceFirst(RegExp(r'^0+'), '');
-    if (combined.isEmpty) combined = "0";
-    return _BigDecimal(sign * BigInt.parse(combined), scale);
-  }
-
-  String _formatBD(_BigDecimal bd) {
-    final isNeg = bd.val.isNegative;
-    final v = isNeg ? -bd.val : bd.val;
-    var s = v.toString();
-    if (bd.scale > 0) {
-      if (s.length <= bd.scale) {
-        s = "0.${"0" * (bd.scale - s.length)}$s";
-      } else {
-        final cut = s.length - bd.scale;
-        s = "${s.substring(0, cut)}.${s.substring(cut)}";
-      }
-      s = s.replaceFirst(RegExp(r'\.?0+$'), '');
-    }
-    return (isNeg && s != "0" ? "-" : "") + s;
-  }
-
-  _BigDecimal _addBD(_BigDecimal a, _BigDecimal b) {
-    final maxS = a.scale > b.scale ? a.scale : b.scale;
-    final vA = a.val * BigInt.from(10).pow(maxS - a.scale);
-    final vB = b.val * BigInt.from(10).pow(maxS - b.scale);
-    return _BigDecimal(vA + vB, maxS);
-  }
-
-  _BigDecimal _subBD(_BigDecimal a, _BigDecimal b) {
-    return _addBD(a, _BigDecimal(-b.val, b.scale));
-  }
-
-  _BigDecimal _mulBD(_BigDecimal a, _BigDecimal b) {
-    return _BigDecimal(a.val * b.val, a.scale + b.scale);
-  }
-
-  _BigDecimal _divBD(_BigDecimal a, _BigDecimal b) {
-    if (b.val == BigInt.zero) throw Exception("DIV_ZERO");
-    const extraPrecision = 10;
-    final scaleDiff = (b.scale - a.scale) + extraPrecision;
-    var num = a.val;
-    var den = b.val;
-    if (scaleDiff >= 0) {
-      num = num * BigInt.from(10).pow(scaleDiff);
-    } else {
-      den = den * BigInt.from(10).pow(-scaleDiff);
-    }
-    return _BigDecimal(num ~/ den, extraPrecision);
-  }
-
   String _evaluateExact(String expr) {
-    final clean = expr.replaceFirst(RegExp(r'[×÷+\-.]+$'), '');
+    var clean = expr.replaceFirst(RegExp(r'[×÷+\-^.(]+$'), '');
     if (clean.isEmpty) return "0";
-
-    final tokens = <_Token>[];
-    int i = 0;
-    while (i < clean.length) {
-      final ch = clean[i];
-      final isUnary = (ch == '-' || ch == '+') &&
-          (i == 0 || "×÷+-".contains(clean[i - 1]));
-      if (isUnary) {
-        var numStr = ch;
-        i++;
-        while (i < clean.length && RegExp(r'[\d.]').hasMatch(clean[i])) {
-          numStr += clean[i];
-          i++;
-        }
-        tokens.add(_Token.num(_parseBD(numStr)));
-      } else if (RegExp(r'[\d.]').hasMatch(ch)) {
-        var numStr = "";
-        while (i < clean.length && RegExp(r'[\d.]').hasMatch(clean[i])) {
-          numStr += clean[i];
-          i++;
-        }
-        tokens.add(_Token.num(_parseBD(numStr)));
-      } else if ("×÷+-".contains(ch)) {
-        tokens.add(_Token.op(ch));
-        i++;
-      } else {
-        i++;
-      }
+    // بستن خودکار پرانتزهای بازمانده
+    final openCount = '('.allMatches(clean).length;
+    final closeCount = ')'.allMatches(clean).length;
+    if (openCount > closeCount) {
+      clean += ')' * (openCount - closeCount);
     }
-
-    if (tokens.isEmpty || tokens[0].isOp) return "0";
-
-    final pass1 = <_Token>[tokens[0]];
-    for (int j = 1; j < tokens.length; j += 2) {
-      if (j + 1 >= tokens.length) break;
-      final opTok = tokens[j];
-      final nextTok = tokens[j + 1];
-      final prev = pass1.last;
-      if (opTok.op == '×') {
-        pass1[pass1.length - 1] = _Token.num(_mulBD(prev.bd!, nextTok.bd!));
-      } else if (opTok.op == '÷') {
-        pass1[pass1.length - 1] = _Token.num(_divBD(prev.bd!, nextTok.bd!));
-      } else {
-        pass1.add(opTok);
-        pass1.add(nextTok);
-      }
-    }
-
-    var acc = pass1[0].bd!;
-    for (int j = 1; j < pass1.length; j += 2) {
-      if (j + 1 >= pass1.length) break;
-      final op = pass1[j].op;
-      final nextBd = pass1[j + 1].bd!;
-      if (op == '+') {
-        acc = _addBD(acc, nextBd);
-      } else if (op == '-') {
-        acc = _subBD(acc, nextBd);
-      }
-    }
-    return _formatBD(acc);
+    final parser = _ExprParser(clean, _isDeg);
+    final res = parser.parse();
+    return _BigDecimal._formatStatic(res);
   }
 
   void _recalculate() {
@@ -510,20 +502,27 @@ class _CalculatorScreenState extends State<CalculatorScreen>
       final exact = _evaluateExact(_rawExpression);
       final formatted = _formatNumberString(exact);
       setState(() {
-        _divByZero = false;
+        _errorMsg = null;
         _lastCleanResult = exact;
         _displayResult = "= $formatted";
       });
-    } catch (_) {
+    } catch (e) {
+      final msg = e.toString();
+      String err = "⛔ خطای محاسبه!";
+      if (msg.contains("DIV_ZERO")) {
+        err = "⛔ تقسیم بر صفر!";
+      } else if (msg.contains("TOO_BIG")) {
+        err = "🌌 عدد بیش از حد فضایی شد!";
+      }
       setState(() {
-        _divByZero = true;
-        _displayResult = "⛔ تقسیم بر صفر!";
+        _errorMsg = err;
+        _displayResult = err;
       });
     }
   }
 
-  void _appendDigits(String d) {
-    _rawExpression += d;
+  void _appendText(String t) {
+    _rawExpression += t;
     _recalculate();
   }
 
@@ -535,7 +534,7 @@ class _CalculatorScreenState extends State<CalculatorScreen>
       }
       return;
     }
-    if ("×÷+-".contains(_rawExpression[_rawExpression.length - 1])) {
+    if ("×÷+-^".contains(_rawExpression[_rawExpression.length - 1])) {
       _rawExpression =
           _rawExpression.substring(0, _rawExpression.length - 1) + op;
     } else {
@@ -545,7 +544,7 @@ class _CalculatorScreenState extends State<CalculatorScreen>
   }
 
   void _appendDot() {
-    final parts = _rawExpression.split(RegExp(r'[×÷+\-]'));
+    final parts = _rawExpression.split(RegExp(r'[×÷+\-^()]'));
     final current = parts.isNotEmpty ? parts.last : "";
     if (!current.contains('.')) {
       _rawExpression += current.isEmpty ? "0." : ".";
@@ -554,10 +553,17 @@ class _CalculatorScreenState extends State<CalculatorScreen>
   }
 
   void _backspace() {
-    if (_rawExpression.isNotEmpty) {
-      _rawExpression = _rawExpression.substring(0, _rawExpression.length - 1);
-      _recalculate();
+    if (_rawExpression.isEmpty) return;
+    for (final fn in ['sin(', 'cos(', 'tan(', 'log(', 'ln(', '√(']) {
+      if (_rawExpression.endsWith(fn)) {
+        _rawExpression =
+            _rawExpression.substring(0, _rawExpression.length - fn.length);
+        _recalculate();
+        return;
+      }
     }
+    _rawExpression = _rawExpression.substring(0, _rawExpression.length - 1);
+    _recalculate();
   }
 
   void _clearAll() {
@@ -565,12 +571,18 @@ class _CalculatorScreenState extends State<CalculatorScreen>
       _rawExpression = "";
       _lastCleanResult = "0";
       _displayResult = "= 0";
-      _divByZero = false;
+      _errorMsg = null;
     });
   }
 
   void _lockResult() {
-    if (!_divByZero && _lastCleanResult.isNotEmpty && _lastCleanResult != "0") {
+    if (_errorMsg == null &&
+        _rawExpression.isNotEmpty &&
+        _lastCleanResult.isNotEmpty) {
+      if (_rawExpression != _lastCleanResult) {
+        _history.insert(0, _HistoryItem(_rawExpression, _lastCleanResult));
+        if (_history.length > 30) _history.removeLast();
+      }
       _rawExpression = _lastCleanResult;
       _recalculate();
     }
@@ -589,6 +601,103 @@ class _CalculatorScreenState extends State<CalculatorScreen>
         ),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _openHistoryModal() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: _modalBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '🕒 تاریخچه محاسبات',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      color: _neonCyan,
+                    ),
+                  ),
+                  if (_history.isNotEmpty)
+                    TextButton(
+                      onPressed: () {
+                        setState(() => _history.clear());
+                        Navigator.pop(ctx);
+                      },
+                      child: const Text(
+                        'پاکسازی',
+                        style: TextStyle(color: Color(0xFFEF4444)),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (_history.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
+                  child: Text(
+                    'هنوز محاسبه‌ای ثبت نشده! بعد از هر محاسبه دکمه = رو بزن.',
+                    style: TextStyle(color: _mutedColor, fontSize: 13),
+                  ),
+                )
+              else
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 320),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: _history.length,
+                    separatorBuilder: (_, __) =>
+                        Divider(color: _mutedColor.withOpacity(0.2)),
+                    itemBuilder: (_, i) {
+                      final item = _history[i];
+                      return ListTile(
+                        dense: true,
+                        onTap: () {
+                          _rawExpression = item.result;
+                          _recalculate();
+                          Navigator.pop(ctx);
+                        },
+                        title: Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
+                            _formatExpression(item.expr),
+                            textAlign: TextAlign.right,
+                            style: TextStyle(color: _mutedColor, fontSize: 13),
+                          ),
+                        ),
+                        subtitle: Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
+                            "= ${_formatNumberString(item.result)}",
+                            textAlign: TextAlign.right,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: _neonCyan,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -648,7 +757,7 @@ class _CalculatorScreenState extends State<CalculatorScreen>
                         ),
                       ),
                       const TextSpan(
-                        text: ') رو می‌خوای چطوری و از کدوم مارکت نصب کنی؟',
+                        text: ') رو می‌خوای از کدوم مارکت نصب کنی؟',
                       ),
                     ],
                   ),
@@ -711,9 +820,9 @@ class _CalculatorScreenState extends State<CalculatorScreen>
   }
 
   Widget _buildWordsBreakdown() {
-    if (_divByZero) {
+    if (_errorMsg != null) {
       return Text(
-        'رفیق هیچ عددی رو نمی‌شه بر صفر تقسیم کرد!',
+        _errorMsg!,
         style: TextStyle(color: _textColor, fontSize: 13.5, height: 1.7),
       );
     }
@@ -866,18 +975,18 @@ class _CalculatorScreenState extends State<CalculatorScreen>
   Widget _topBtn({
     required String label,
     required VoidCallback onTap,
-    bool isApps = false,
+    bool highlight = false,
   }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
           color: _screenBg,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isApps ? _neonPurple : _screenBorder,
+            color: highlight ? _neonPurple : _screenBorder,
             width: 1.5,
           ),
         ),
@@ -886,7 +995,7 @@ class _CalculatorScreenState extends State<CalculatorScreen>
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.w800,
-            color: isApps ? _neonPurple : _textColor,
+            color: highlight ? _neonPurple : _textColor,
           ),
         ),
       ),
@@ -897,34 +1006,40 @@ class _CalculatorScreenState extends State<CalculatorScreen>
     String label,
     VoidCallback onTap, {
     String type = 'num',
+    double? height,
   }) {
     Color bg = _btnBg;
     Color fg = _textColor;
     Color border = _mutedColor.withOpacity(0.18);
-    double fontSize = 23;
+    double fontSize = _isScientific ? 19 : 22;
     Gradient? grad;
 
     if (type == 'op') {
       bg = _btnOpBg;
       fg = _neonPurple;
       border = _neonPurple.withOpacity(0.35);
-      fontSize = 25;
+      fontSize = _isScientific ? 21 : 24;
+    } else if (type == 'sci') {
+      bg = _btnSciBg;
+      fg = _neonCyan;
+      border = _neonCyan.withOpacity(0.30);
+      fontSize = 15;
     } else if (type == 'ac') {
       bg = const Color(0xFFEF4444).withOpacity(0.15);
       fg = const Color(0xFFEF4444);
       border = const Color(0xFFEF4444).withOpacity(0.35);
-      fontSize = 20;
+      fontSize = 19;
     } else if (type == 'del') {
       bg = _neonOrange.withOpacity(0.15);
       fg = _neonOrange;
       border = _neonOrange.withOpacity(0.35);
-      fontSize = 20;
+      fontSize = 19;
     } else if (type == 'zeros') {
       fg = _neonGold;
-      fontSize = 18;
+      fontSize = 16;
     } else if (type == 'eq') {
       fg = const Color(0xFF070A12);
-      fontSize = 28;
+      fontSize = 26;
       border = Colors.transparent;
       grad = const LinearGradient(
         begin: Alignment.topLeft,
@@ -937,13 +1052,13 @@ class _CalculatorScreenState extends State<CalculatorScreen>
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         child: Ink(
-          height: 60,
+          height: height ?? (_isScientific ? 46 : 58),
           decoration: BoxDecoration(
             color: grad == null ? bg : null,
             gradient: grad,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(color: border),
           ),
           child: Center(
@@ -961,268 +1076,249 @@ class _CalculatorScreenState extends State<CalculatorScreen>
     );
   }
 
+  Widget _buildRow(List<Widget> children) {
+    final spaced = <Widget>[];
+    for (int i = 0; i < children.length; i++) {
+      spaced.add(Expanded(child: children[i]));
+      if (i < children.length - 1) {
+        spaced.add(const SizedBox(width: 8));
+      }
+    }
+    return Row(children: spaced);
+  }
+
   @override
   Widget build(BuildContext context) {
     final resLen = _displayResult.length;
-    final resFontSize = resLen > 36 ? 19.0 : (resLen > 20 ? 23.0 : 28.0);
+    final resFontSize = resLen > 36 ? 18.0 : (resLen > 20 ? 22.0 : 27.0);
 
     return Scaffold(
       backgroundColor: _bg,
-      body: Stack(
-        children: [
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  Text(
+                    '👽 MegaCalc',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w900,
+                      color: _neonCyan,
+                    ),
+                  ),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '👽 MegaCalc',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
-                          color: _neonCyan,
-                        ),
+                      _topBtn(
+                        label: '🕒',
+                        onTap: _openHistoryModal,
                       ),
-                      Row(
-                        children: [
-                          _topBtn(
-                            label: '📱 سایر برنامه‌ها',
-                            onTap: _openOtherAppsModal,
-                            isApps: true,
-                          ),
-                          const SizedBox(width: 6),
-                          _topBtn(label: '📋 کپی', onTap: _copyExactResult),
-                          const SizedBox(width: 6),
-                          _topBtn(
-                            label: _isLight ? '🌙' : '☀️',
-                            onTap: _toggleTheme,
-                          ),
-                        ],
+                      const SizedBox(width: 5),
+                      _topBtn(
+                        label: _isScientific ? '🔢 ساده' : '🔬 علمی',
+                        onTap: () =>
+                            setState(() => _isScientific = !_isScientific),
+                        highlight: _isScientific,
+                      ),
+                      const SizedBox(width: 5),
+                      _topBtn(
+                        label: '📱 اپ‌ها',
+                        onTap: _openOtherAppsModal,
+                        highlight: true,
+                      ),
+                      const SizedBox(width: 5),
+                      _topBtn(label: '📋', onTap: _copyExactResult),
+                      const SizedBox(width: 5),
+                      _topBtn(
+                        label: _isLight ? '🌙' : '☀️',
+                        onTap: _toggleTheme,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Expanded(
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _screenBg,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: _screenBorder, width: 1.5),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Flexible(
-                            child: SingleChildScrollView(
-                              reverse: true,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Directionality(
-                                    textDirection: TextDirection.ltr,
-                                    child: Text(
-                                      _formatExpression(_rawExpression),
-                                      textAlign: TextAlign.right,
-                                      style: TextStyle(
-                                        fontSize: 19,
-                                        color: _mutedColor,
-                                        height: 1.45,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Directionality(
-                                    textDirection: TextDirection.ltr,
-                                    child: Text(
-                                      _displayResult,
-                                      textAlign: TextAlign.right,
-                                      style: TextStyle(
-                                        fontSize: resFontSize,
-                                        fontWeight: FontWeight.w900,
-                                        color: _neonCyan,
-                                        height: 1.35,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Divider(
-                            color: _mutedColor.withOpacity(0.28),
-                            height: 18,
-                          ),
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxHeight: 140),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _wordsBg,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: _wordsBorder),
-                              ),
-                              child: SingleChildScrollView(
-                                child: _buildWordsBreakdown(),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _keyBtn('C', _clearAll, type: 'ac'),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn('⌫', _backspace, type: 'del'),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn(
-                                '000',
-                                () => _appendDigits('000'),
-                                type: 'zeros',
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn(
-                                '÷',
-                                () => _appendOp('÷'),
-                                type: 'op',
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _keyBtn('7', () => _appendDigits('7')),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn('8', () => _appendDigits('8')),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn('9', () => _appendDigits('9')),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn(
-                                '×',
-                                () => _appendOp('×'),
-                                type: 'op',
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _keyBtn('4', () => _appendDigits('4')),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn('5', () => _appendDigits('5')),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn('6', () => _appendDigits('6')),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn(
-                                '−',
-                                () => _appendOp('-'),
-                                type: 'op',
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _keyBtn('1', () => _appendDigits('1')),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn('2', () => _appendDigits('2')),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn('3', () => _appendDigits('3')),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn(
-                                '+',
-                                () => _appendOp('+'),
-                                type: 'op',
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _keyBtn(
-                                '00',
-                                () => _appendDigits('00'),
-                                type: 'zeros',
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn('0', () => _appendDigits('0')),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(child: _keyBtn('.', _appendDot)),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _keyBtn('=', _lockResult, type: 'eq'),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
-            ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _screenBg,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: _screenBorder, width: 1.5),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Flexible(
+                        child: SingleChildScrollView(
+                          reverse: true,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: Text(
+                                  _formatExpression(_rawExpression),
+                                  textAlign: TextAlign.right,
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    color: _mutedColor,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: Text(
+                                  _displayResult,
+                                  textAlign: TextAlign.right,
+                                  style: TextStyle(
+                                    fontSize: resFontSize,
+                                    fontWeight: FontWeight.w900,
+                                    color: _errorMsg != null
+                                        ? const Color(0xFFEF4444)
+                                        : _neonCyan,
+                                    height: 1.3,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Divider(
+                        color: _mutedColor.withOpacity(0.28),
+                        height: 14,
+                      ),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: _isScientific ? 95 : 130,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _wordsBg,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: _wordsBorder),
+                          ),
+                          child: SingleChildScrollView(
+                            child: _buildWordsBreakdown(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Column(
+                  children: [
+                    if (_isScientific) ...[
+                      _buildRow([
+                        _keyBtn(
+                          _isDeg ? 'DEG' : 'RAD',
+                          () {
+                            setState(() => _isDeg = !_isDeg);
+                            _recalculate();
+                          },
+                          type: 'sci',
+                          height: 40,
+                        ),
+                        _keyBtn('sin', () => _appendText('sin('),
+                            type: 'sci', height: 40),
+                        _keyBtn('cos', () => _appendText('cos('),
+                            type: 'sci', height: 40),
+                        _keyBtn('tan', () => _appendText('tan('),
+                            type: 'sci', height: 40),
+                        _keyBtn('π', () => _appendText('π'),
+                            type: 'sci', height: 40),
+                      ]),
+                      const SizedBox(height: 7),
+                      _buildRow([
+                        _keyBtn('x^y', () => _appendOp('^'),
+                            type: 'sci', height: 40),
+                        _keyBtn('√x', () => _appendText('√('),
+                            type: 'sci', height: 40),
+                        _keyBtn('x!', () => _appendText('!'),
+                            type: 'sci', height: 40),
+                        _keyBtn('log', () => _appendText('log('),
+                            type: 'sci', height: 40),
+                        _keyBtn('ln', () => _appendText('ln('),
+                            type: 'sci', height: 40),
+                      ]),
+                      const SizedBox(height: 7),
+                      _buildRow([
+                        _keyBtn('(', () => _appendText('('),
+                            type: 'sci', height: 40),
+                        _keyBtn(')', () => _appendText(')'),
+                            type: 'sci', height: 40),
+                        _keyBtn('%', () => _appendText('%'),
+                            type: 'sci', height: 40),
+                        _keyBtn('e', () => _appendText('e'),
+                            type: 'sci', height: 40),
+                        _keyBtn('1/x', () => _appendText('1÷('),
+                            type: 'sci', height: 40),
+                      ]),
+                      const SizedBox(height: 8),
+                    ],
+                    _buildRow([
+                      _keyBtn('C', _clearAll, type: 'ac'),
+                      _keyBtn('⌫', _backspace, type: 'del'),
+                      _keyBtn(
+                        _isScientific ? '000' : '%',
+                        () => _appendText(_isScientific ? '000' : '%'),
+                        type: _isScientific ? 'zeros' : 'op',
+                      ),
+                      _keyBtn('÷', () => _appendOp('÷'), type: 'op'),
+                    ]),
+                    const SizedBox(height: 8),
+                    _buildRow([
+                      _keyBtn('7', () => _appendText('7')),
+                      _keyBtn('8', () => _appendText('8')),
+                      _keyBtn('9', () => _appendText('9')),
+                      _keyBtn('×', () => _appendOp('×'), type: 'op'),
+                    ]),
+                    const SizedBox(height: 8),
+                    _buildRow([
+                      _keyBtn('4', () => _appendText('4')),
+                      _keyBtn('5', () => _appendText('5')),
+                      _keyBtn('6', () => _appendText('6')),
+                      _keyBtn('−', () => _appendOp('-'), type: 'op'),
+                    ]),
+                    const SizedBox(height: 8),
+                    _buildRow([
+                      _keyBtn('1', () => _appendText('1')),
+                      _keyBtn('2', () => _appendText('2')),
+                      _keyBtn('3', () => _appendText('3')),
+                      _keyBtn('+', () => _appendOp('+'), type: 'op'),
+                    ]),
+                    const SizedBox(height: 8),
+                    _buildRow([
+                      _keyBtn('00', () => _appendText('00'), type: 'zeros'),
+                      _keyBtn('0', () => _appendText('0')),
+                      _keyBtn('.', _appendDot),
+                      _keyBtn('=', _lockResult, type: 'eq'),
+                    ]),
+                  ],
+                ),
+              ),
+            ],
           ),
-          if (!_isOnline)
-            _OfflineVideoGate(
-              neonCyan: _neonCyan,
-              neonPurple: _neonPurple,
-              isCheckingNet: _isCheckingNet,
-              onRetry: () => _checkInternet(),
-            ),
-        ],
+        ),
       ),
     );
   }
