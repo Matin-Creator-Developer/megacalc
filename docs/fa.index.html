@@ -55,6 +55,15 @@
   button.eq { background:var(--orange); color:#070913; font-weight:900; }
   footer { text-align:center; padding:14px; font-size:12px; color:var(--muted); }
   footer a { color:var(--cyan); text-decoration:none; }
+
+  .pill-btn.active { background:#00b050 !important; color:#fff !important; border-color:#00f5d4 !important; }
+  body.light { --bg:#f1f5f9; --card:#ffffff; --btn:#e2e8f0; --cyan:#0284c7; --purple:#7c3aed; --orange:#f59e0b; --text:#0f172a; --muted:#475569; }
+  body.light .meaning { background:#ede9fe; border-color:#c4b5fd; color:#1e293b; }
+  body.light .sci-grid button.k { background:#e0f2fe; color:#0369a1; border-color:#bae6fd; }
+  body.light button.op { background:#ede9fe; color:#6d28d9; }
+  body.light button.clr { background:#fee2e2; color:#dc2626; }
+  body.light button.del { background:#ffedd5; color:#ea580c; }
+  body.light button.eq { background:#f59e0b; color:#fff; }
 </style>
 </head>
 <body>
@@ -69,7 +78,8 @@
   <div class="topbar">
     <div class="brand">👽 MegaCalc</div>
     <div class="top-actions">
-      <button class="pill-btn" onclick="toggleSci()">🧪 علمی</button>
+      <button class="pill-btn" id="sci-btn" onclick="toggleSci()">🧪 علمی</button>
+      <button class="pill-btn" id="theme-btn" onclick="toggleTheme()">☀️</button>
       <a href="en.index.html" class="pill-btn">EN 🇺🇸</a>
     </div>
   </div>
@@ -80,7 +90,7 @@
     <div class="meaning" id="meaning">👽 اعداد نجومی رو وارد کن! بدون +e همه‌ی رقم‌هاش رو می‌نویسم و تا ویجینتیلیون به فارسی معنی می‌کنم.</div>
   </div>
 
-  <div class="sci-grid" id="sci">
+  <div class="sci-grid hidden" id="sci">
     <button class="k" onclick="add('sin(')">sin</button>
     <button class="k" onclick="add('cos(')">cos</button>
     <button class="k" onclick="add('tan(')">tan</button>
@@ -133,7 +143,19 @@
 let exp = "";
 const scales = ["","هزار","میلیون","میلیارد","تریلیون","کوادریلیون","کوینتیلیون","سکستیلیون","سپتیلیون","اکتیلیون","نونیلیون","دسیلیون","آندسیلیون","دودسیلیون","تریدسیلیون","کواتوردسیلیون","کویندسیلیون","سکسدسیلیون","سپتندسیلیون","اکتودسیلیون","نومدسیلیون","ویجینتیلیون"];
 
-function toggleSci(){ document.getElementById('sci').classList.toggle('hidden'); }
+function toggleSci(){
+  const isHidden = document.getElementById('sci').classList.toggle('hidden');
+  document.getElementById('sci-btn').classList.toggle('active', !isHidden);
+}
+function toggleTheme(){
+  const isLight = document.body.classList.toggle('light');
+  document.getElementById('theme-btn').textContent = isLight ? '🌙' : '☀️';
+  localStorage.setItem('mc_theme', isLight ? 'light' : 'dark');
+}
+if(localStorage.getItem('mc_theme') === 'light'){
+  document.body.classList.add('light');
+  document.getElementById('theme-btn').textContent = '🌙';
+}
 function add(v){ exp += v; render(); }
 function clr(){ exp = ""; render(); }
 function del(){ exp = exp.slice(0, -1); render(); }
