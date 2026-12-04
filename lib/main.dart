@@ -484,7 +484,15 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   }
 
   String _evaluateExact(String expr) {
-    var clean = expr.replaceFirst(RegExp(r'[×÷+\-^.(]+$'), '');
+    var clean = expr;
+    while (true) {
+      final next = clean.replaceFirst(
+        RegExp(r'(sin|cos|tan|log|ln|√)?[×÷+\-^.(]+$'),
+        '',
+      );
+      if (next == clean) break;
+      clean = next;
+    }
     if (clean.isEmpty) return "0";
     // بستن خودکار پرانتزهای بازمانده
     final openCount = '('.allMatches(clean).length;
@@ -612,10 +620,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -698,6 +708,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -920,6 +931,42 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     }
 
     if (fracStr.isNotEmpty) {
+      final fracClean = fracStr.replaceFirst(RegExp(r'^0+'), '');
+      final fLen = fracStr.length;
+      String denomName;
+      if (fLen == 1) {
+        denomName = 'دهم';
+      } else if (fLen == 2) {
+        denomName = 'صدم';
+      } else {
+        final grp = fLen ~/ 3;
+        final rem = fLen % 3;
+        final baseUnit = grp < _scaleNames.length
+            ? _scaleNames[grp].split(' ')[0]
+            : '۱۰ به توان ${grp * 3}';
+        final prefix = rem == 1 ? 'ده‌' : (rem == 2 ? 'صد' : '');
+        denomName = '$prefix${baseUnit}م';
+      }
+
+      String fracReadable = fracClean;
+      if (fracClean.isNotEmpty) {
+        final fGroups = <String>[];
+        for (int i = fracClean.length; i > 0; i -= 3) {
+          final start = (i - 3) < 0 ? 0 : (i - 3);
+          fGroups.add(fracClean.substring(start, i));
+        }
+        final fParts = <String>[];
+        for (int idx = fGroups.length - 1; idx >= 0; idx--) {
+          final val = int.tryParse(fGroups[idx]) ?? 0;
+          if (val == 0) continue;
+          final u = idx < _scaleNames.length
+              ? _scaleNames[idx].split(' ')[0]
+              : '۱۰^${idx * 3}';
+          fParts.add(u.isEmpty ? '$val' : '$val $u');
+        }
+        fracReadable = fParts.join(' و ');
+      }
+
       widgets.add(
         Container(
           margin: const EdgeInsets.only(right: 4),
@@ -930,7 +977,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
-            'ممیز $fracStr',
+            fracClean.isEmpty ? 'ممیز $fracStr' : 'ممیز $fracReadable $denomName',
             style: TextStyle(
               color: _neonCyan,
               fontWeight: FontWeight.w900,
