@@ -82,7 +82,7 @@ jobs:
           rm -f release.keystore
 
       - name: Upload Signed APK Artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: MegaCalc-Signed-APK
           path: MegaCalc-v1.0.0.apk
