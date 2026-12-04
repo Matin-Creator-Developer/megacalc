@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👽 MegaCalc | Arbitrary-Precision Scientific Calculator</title>
+<meta name="description" content="Free online arbitrary-precision scientific calculator with no e+ overflow. Reads huge numbers up to Vigintillion in words.">
+<style>
+  :root { --bg:#070913; --card:#101528; --btn:#161d36; --cyan:#00f5d4; --purple:#9b5de5; --orange:#ff9f1c; --text:#f1f5f9; --muted:#94a3b8; }
+  * { box-sizing:border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; }
+  .install-banner {
+    position:sticky; top:0; z-index:999; width:100%; background:linear-gradient(90deg, #1b113a, #0b2b36);
+    border-bottom:1px solid rgba(0,245,212,.35); padding:10px 14px; display:flex; flex-wrap:wrap;
+    align-items:center; justify-content:center; gap:10px; text-align:center;
+  }
+  .install-banner span { font-size:13px; font-weight:bold; color:#fff; }
+  .store-btn {
+    text-decoration:none; padding:6px 12px; border-radius:10px; font-size:12px; font-weight:bold; color:#fff;
+    transition:.2s; display:inline-block;
+  }
+  .gplay { background:#01875f; }
+  .appstore { background:#0071e3; }
+  .store-btn:hover { transform:scale(1.05); filter:brightness(1.1); }
+  .app { width:100%; max-width:440px; padding:14px; flex:1; display:flex; flex-direction:column; gap:10px; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; }
+  .brand { font-weight:900; color:var(--cyan); font-size:18px; }
+  .top-actions { display:flex; gap:8px; }
+  .pill-btn {
+    background:var(--btn); color:var(--text); border:1px solid rgba(155,93,229,.5);
+    padding:6px 11px; border-radius:12px; cursor:pointer; font-size:12px; text-decoration:none; font-weight:bold;
+  }
+  .display {
+    background:var(--card); border:1px solid rgba(0,245,212,.25); border-radius:18px;
+    padding:14px; min-height:150px; display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .expr { text-align:right; color:var(--muted); font-size:16px; word-break:break-all; min-height:24px; }
+  .result { text-align:right; color:var(--cyan); font-size:26px; font-weight:900; word-break:break-all; margin:6px 0; }
+  .meaning {
+    background:rgba(155,93,229,.12); border:1px solid rgba(155,93,229,.35); border-radius:12px;
+    padding:8px 10px; font-size:12.5px; line-height:1.6; color:#e2e8f0; max-height:90px; overflow-y:auto;
+  }
+  .grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+  .sci-grid { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin-bottom:6px; }
+  .sci-grid.hidden { display:none; }
+  button.k {
+    border:none; border-radius:14px; padding:15px 6px; font-size:18px; font-weight:bold;
+    background:var(--btn); color:var(--text); cursor:pointer; transition:.12s;
+  }
+  .sci-grid button.k { padding:10px 4px; font-size:13px; background:#0d2230; color:var(--cyan); border:1px solid rgba(0,245,212,.2); }
+  button.k:active { transform:scale(.94); }
+  button.op { background:#231942; color:#c77dff; }
+  button.clr { background:#3a1622; color:#ff6b6b; }
+  button.del { background:#3b2614; color:#ff9f1c; }
+  button.eq { background:var(--orange); color:#070913; font-weight:900; }
+  footer { text-align:center; padding:14px; font-size:12px; color:var(--muted); }
+  footer a { color:var(--cyan); text-decoration:none; }
+</style>
+</head>
+<body>
+
+<!-- Uncomment after publishing on Google Play & App Store
+<div class="install-banner">
+  <span>📱 Get the 100% Offline Mobile App:</span>
+  <a href="https://play.google.com/store/apps/details?id=ir.matinmohammadi.megacalc" target="_blank" class="store-btn gplay">Google Play</a>
+  <a href="https://apps.apple.com/app/ir.matinmohammadi.megacalc" target="_blank" class="store-btn appstore">App Store</a>
+</div>
+-->
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">👽 MegaCalc</div>
+    <div class="top-actions">
+      <button class="pill-btn" onclick="toggleSci()">🧪 Scientific</button>
+      <a href="fa.index.html" class="pill-btn">FA 🇮🇷</a>
+    </div>
+  </div>
+
+  <div class="display">
+    <div class="expr" id="expr">0</div>
+    <div class="result" id="res">= 0</div>
+    <div class="meaning" id="meaning">👽 Enter astronomical numbers! Full precision without e+ notation, readable up to Vigintillion.</div>
+  </div>
+
+  <div class="sci-grid" id="sci">
+    <button class="k" onclick="add('sin(')">sin</button>
+    <button class="k" onclick="add('cos(')">cos</button>
+    <button class="k" onclick="add('tan(')">tan</button>
+    <button class="k" onclick="add('log(')">log</button>
+    <button class="k" onclick="add('ln(')">ln</button>
+    <button class="k" onclick="add('^')">x^y</button>
+    <button class="k" onclick="add('√(')">√x</button>
+    <button class="k" onclick="add('(')">(</button>
+    <button class="k" onclick="add(')')">)</button>
+    <button class="k" onclick="add('π')">π</button>
+  </div>
+
+  <div class="grid">
+    <button class="k clr" onclick="clr()">C</button>
+    <button class="k del" onclick="del()">⌫</button>
+    <button class="k op" onclick="add('%')">%</button>
+    <button class="k op" onclick="add('÷')">÷</button>
+
+    <button class="k" onclick="add('7')">7</button>
+    <button class="k" onclick="add('8')">8</button>
+    <button class="k" onclick="add('9')">9</button>
+    <button class="k op" onclick="add('×')">×</button>
+
+    <button class="k" onclick="add('4')">4</button>
+    <button class="k" onclick="add('5')">5</button>
+    <button class="k" onclick="add('6')">6</button>
+    <button class="k op" onclick="add('-')">-</button>
+
+    <button class="k" onclick="add('1')">1</button>
+    <button class="k" onclick="add('2')">2</button>
+    <button class="k" onclick="add('3')">3</button>
+    <button class="k op" onclick="add('+')">+</button>
+
+    <button class="k" onclick="add('00')">00</button>
+    <button class="k" onclick="add('0')">0</button>
+    <button class="k" onclick="add('.')">.</button>
+    <button class="k eq" onclick="calc(true)">=</button>
+  </div>
+</div>
+
+<footer>
+  Built by <a href="https://matin-mohammadi.ir">Matin Mohammadi</a> |
+  <a href="https://github.com/Matin-Creator-Developer" target="_blank">Source on GitHub</a>
+</footer>
+
+<script>
+let exp = "";
+const scales = ["","Thousand","Million","Billion","Trillion","Quadrillion","Quintillion","Sextillion","Septillion","Octillion","Nonillion","Decillion","Undecillion","Duodecillion","Tredecillion","Quattuordecillion","Quindecillion","Sexdecillion","Septendecillion","Octodecillion","Novemdecillion","Vigintillion"];
+
+function toggleSci(){ document.getElementById('sci').classList.toggle('hidden'); }
+function add(v){ exp += v; render(); }
+function clr(){ exp = ""; render(); }
+function del(){ exp = exp.slice(0, -1); render(); }
+
+function evalBig(s){
+  let clean = s;
+  while(true){
+    let n = clean.replace(/(sin|cos|tan|log|ln|√)?[×÷+\-^.(]+$/,'');
+    if(n === clean) break; clean = n;
+  }
+  if(!clean) return "0";
+  if(/^[0-9+\-×÷^() ]+$/.test(clean) && !clean.includes('÷')){
+    try {
+      let js = clean.replace(/×/g,'*').replace(/\^/g,'**').replace(/\b\d+\b/g, m => m + 'n');
+      let v = Function('"use strict";return (' + js + ')')();
+      return v.toString();
+    } catch(e){}
+  }
+  try {
+    let js = clean
+      .replace(/×/g,'*').replace(/÷/g,'/').replace(/\^/g,'**')
+      .replace(/π/g,'Math.PI').replace(/√\(/g,'Math.sqrt(')
+      .replace(/sin\(/g,'Math.sin((Math.PI/180)*')
+      .replace(/cos\(/g,'Math.cos((Math.PI/180)*')
+      .replace(/tan\(/g,'Math.tan((Math.PI/180)*')
+      .replace(/log\(/g,'Math.log10(').replace(/ln\(/g,'Math.log(')
+      .replace(/(\d+)%/g,'($1/100)');
+    let open = (js.match(/\(/g)||[]).length, close = (js.match(/\)/g)||[]).length;
+    if(open > close) js += ')'.repeat(open - close);
+    let v = Function('"use strict";return (' + js + ')')();
+    if(!isFinite(v) || isNaN(v)) return "Error";
+    return Number.isInteger(v) ? BigInt(v).toString() : parseFloat(v.toFixed(10)).toString();
+  } catch(e){ return "Error"; }
+}
+
+function readEnglish(numStr){
+  if(numStr === "Error") return "⛔ Calculation Error!";
+  let neg = numStr.startsWith('-');
+  if(neg) numStr = numStr.slice(1);
+  let [intP, fracP] = numStr.split('.');
+  let out = neg ? "Minus " : "";
+  if(intP === "0" && !fracP) return "Zero";
+  let groups = [];
+  for(let i = intP.length; i > 0; i -= 3) groups.push(intP.slice(Math.max(0, i-3), i));
+  let parts = [];
+  for(let i = groups.length - 1; i >= 0; i--){
+    let v = parseInt(groups[i], 10);
+    if(!v) continue;
+    let u = i < scales.length ? scales[i] : `10^${i*3}`;
+    parts.push(u ? `${v} ${u}` : `${v}`);
+  }
+  out += parts.length ? parts.join(', ') : "Zero";
+  if(fracP) out += ` point ${fracP}`;
+  return `📏 ${intP.length} digits → ` + out;
+}
+
+function render(){
+  document.getElementById('expr').textContent = exp || "0";
+  let r = evalBig(exp);
+  document.getElementById('res').textContent = "= " + r;
+  document.getElementById('meaning').textContent = exp ? readEnglish(r) : "👽 Enter astronomical numbers! Full precision without e+ notation, readable up to Vigintillion.";
+}
+function calc(){ render(); }
+</script>
+</body>
+</html>
