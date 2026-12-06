@@ -64,14 +64,41 @@
   body.light button.clr { background:#fee2e2; color:#dc2626; }
   body.light button.del { background:#ffedd5; color:#ea580c; }
   body.light button.eq { background:#f59e0b; color:#fff; }
+
+  .open-app-btn {
+    background: linear-gradient(135deg, #00f5d4, #9b5de5);
+    color: #070a12; border: none; padding: 7px 16px; border-radius: 12px;
+    font-size: 13px; font-weight: 900; cursor: pointer; transition: .2s;
+  }
+  .open-app-btn:hover { transform: scale(1.04); filter: brightness(1.08); }
+  .mc-modal-overlay {
+    position: fixed; inset: 0; background: rgba(4, 7, 14, 0.85);
+    backdrop-filter: blur(8px); z-index: 9999;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .mc-modal-card {
+    background: #0f1626; border: 2px solid #00f5d4; border-radius: 22px;
+    padding: 22px; width: 100%; max-width: 360px; text-align: center; color: #f8fafc;
+  }
+  body.light .mc-modal-card { background: #ffffff; color: #0f172a; }
+  .mc-store-list { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+  .mc-store-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: #eef6fc; color: #0f172a; border: 1.5px solid #cde4f7;
+    padding: 12px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 800;
+    text-decoration: none; cursor: default; opacity: 0.92;
+  }
+  .mc-store-btn img { width: 28px; height: 28px; object-fit: contain; }
+  .mc-close-btn {
+    width: 100%; padding: 10px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.35);
+    background: transparent; color: inherit; font-weight: 800; cursor: pointer;
+  }
 </style>
 </head>
 <body>
 
 <div class="install-banner">
-  <span>📱 نسخه اندروید (۱۰۰٪ آفلاین و سریع‌تر) رو نصب کن:</span>
-  <a href="https://cafebazaar.ir/app/ir.matinmohammadi.megacalc" target="_blank" class="store-btn bazaar">دانلود از بازار</a>
-  <a href="https://myket.ir/app/ir.matinmohammadi.megacalc" target="_blank" class="store-btn myket">دانلود از مایکت</a>
+  <button class="open-app-btn" onclick="openMcModal()">📥 دانلود اپلیکیشن آفلاین (به‌زودی...)</button>
 </div>
 
 <div class="app">
@@ -227,6 +254,27 @@ function render(){
   document.getElementById('meaning').textContent = exp ? readPersian(r) : "👽 اعداد نجومی رو وارد کن! بدون +e همه‌ی رقم‌هاش رو می‌نویسم و تا ویجینتیلیون به فارسی معنی می‌کنم.";
 }
 function calc(){ render(); }
+</script>
+
+<div class="mc-modal-overlay" id="mcMarketModal" onclick="if(event.target===this)closeMcModal()">
+  <div class="mc-modal-card">
+    <div style="font-size:36px; margin-bottom:6px;">👽</div>
+    <h3 style="margin:0 0 8px 0; color:#00f5d4; font-size:16px;">نصب نسخه موبایل MegaCalc</h3>
+    <p style="font-size:12px; opacity:0.85; line-height:1.6; margin:0;">
+      نسخه ۱۰۰٪ آفلاین و فوق‌سریع ماشین‌حساب فضایی‌ها به‌زودی در مارکت‌های رسمی منتشر می‌شه:
+    </p>
+    <div class="mc-store-list">
+      <a href="#" onclick="return false;" class="mc-store-btn"><img src="bazar.png" alt="بازار" onerror="this.style.display='none'"> کافه بازار (به‌زودی...)</a>
+      <a href="#" onclick="return false;" class="mc-store-btn"><img src="myket.png" alt="مایکت" onerror="this.style.display='none'"> مایکت (به‌زودی...)</a>
+      <a href="#" onclick="return false;" class="mc-store-btn"><img src="google_play.png" alt="گوگل‌پلی" onerror="this.style.display='none'"> گوگل‌پلی (به‌زودی...)</a>
+      <a href="#" onclick="return false;" class="mc-store-btn"><img src="app_store.png" alt="اپ‌استور" onerror="this.style.display='none'"> اپ‌استور (به‌زودی...)</a>
+    </div>
+    <button class="mc-close-btn" onclick="closeMcModal()">بستن پنجره</button>
+  </div>
+</div>
+<script>
+  function openMcModal() { document.getElementById('mcMarketModal').style.display = 'flex'; }
+  function closeMcModal() { document.getElementById('mcMarketModal').style.display = 'none'; }
 </script>
 </body>
 </html>
