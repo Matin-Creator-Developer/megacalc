@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:convert'; // برای ذخیره تاریخچه
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,7 +41,6 @@ class _BigDecimal {
   static _BigDecimal fromDouble(double d) {
     if (d.isNaN || d.isInfinite) throw Exception("MATH_ERR");
     if (d == 0.0) return _BigDecimal(BigInt.zero, 0);
-    // حذف خطای اعشاری خیلی ریز مثل 1e-16
     if (d.abs() < 1e-12) return _BigDecimal(BigInt.zero, 0);
     String s = d.toStringAsFixed(10);
     s = s.replaceFirst(RegExp(r'\.?0+$'), '');
@@ -92,6 +92,11 @@ class _HistoryItem {
   final String expr;
   final String result;
   const _HistoryItem(this.expr, this.result);
+
+  // اضافه شده برای ذخیره در SharedPreferences
+  Map<String, dynamic> toJson() => {'expr': expr, 'result': result};
+  factory _HistoryItem.fromJson(Map<String, dynamic> json) =>
+      _HistoryItem(json['expr'], json['result']);
 }
 
 class _ExprParser {
@@ -148,7 +153,6 @@ class _ExprParser {
           ch == 'e' ||
           ch == '√' ||
           RegExp(r'[a-z]').hasMatch(ch)) {
-        // ضرب ضمنی مثل 2π یا 2(3+4)
         left = _mulBD(left, _parseUnary());
       } else {
         break;
@@ -221,7 +225,6 @@ class _ExprParser {
       }
     }
 
-    // خواندن عدد
     final start = pos;
     while (pos < src.length && RegExp(r'[\d.]').hasMatch(src[pos])) {
       pos++;
@@ -306,7 +309,6 @@ class _ExprParser {
 
   static _BigDecimal _powBD(_BigDecimal base, _BigDecimal exp) {
     final nExp = _normalize(exp);
-    // توان صحیح و غیرمنفی: محاسبه دقیق با BigInt
     if (nExp.scale == 0 && !nExp.val.isNegative) {
       if (nExp.val > BigInt.from(5000)) {
         throw Exception("TOO_BIG");
@@ -314,13 +316,11 @@ class _ExprParser {
       final eInt = nExp.val.toInt();
       if (eInt == 0) return _BigDecimal(BigInt.one, 0);
       final nBase = _normalize(base);
-      // جلوگیری از قفل شدن رم گوشی روی اعداد نجومی
       if (nBase.val.toString().length * eInt > 20000) {
         throw Exception("TOO_BIG");
       }
       return _normalize(_BigDecimal(nBase.val.pow(eInt), nBase.scale * eInt));
     }
-    // توان منفی یا اعشاری: محاسبه با double
     final res = math.pow(base.toDouble(), exp.toDouble()).toDouble();
     return _BigDecimal.fromDouble(res);
   }
@@ -344,7 +344,6 @@ class _ExprParser {
   static _BigDecimal _sqrtBD(_BigDecimal a) {
     if (a.val.isNegative) throw Exception("MATH_ERR");
     if (a.val == BigInt.zero) return _BigDecimal(BigInt.zero, 0);
-    // روش نیوتن با دقت ۱۰ رقم اعشار برای اعداد هرچقدر بزرگ!
     const prec = 10;
     final shift = (2 * prec) - a.scale;
     BigInt scaled;
@@ -354,7 +353,6 @@ class _ExprParser {
       scaled = a.val ~/ BigInt.from(10).pow(-shift);
     }
     if (scaled == BigInt.zero) return _BigDecimal(BigInt.zero, 0);
-    // حدس اولیه سریع
     final bitLen = scaled.bitLength;
     var x = BigInt.one << ((bitLen + 1) >> 1);
     while (true) {
@@ -412,6 +410,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   void initState() {
     super.initState();
     _loadTheme();
+    _loadHistory(); // لود تاریخچه از حافظه
   }
 
   Future<void> _loadTheme() async {
@@ -427,6 +426,32 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('megacalc_theme', _isLight ? 'light' : 'dark');
   }
+
+  // ====== توابع ذخیره و بازیابی تاریخچه ======
+  Future<void> _loadHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    final historyJson = prefs.getString('megacalc_history');
+    if (historyJson != null) {
+      try {
+        final List<dynamic> decoded = jsonDecode(historyJson);
+        if (mounted) {
+          setState(() {
+            _history.clear();
+            _history.addAll(decoded.map((e) => _HistoryItem.fromJson(e)));
+          });
+        }
+      } catch (e) {
+        debugPrint('Error loading history: $e');
+      }
+    }
+  }
+
+  Future<void> _saveHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded = jsonEncode(_history.map((e) => e.toJson()).toList());
+    await prefs.setString('megacalc_history', encoded);
+  }
+  // ==========================================
 
   Color get _bg => _isLight ? const Color(0xFFF1F5F9) : const Color(0xFF070A12);
   Color get _screenBg => _isLight ? Colors.white : const Color(0xFF0F1626);
@@ -494,7 +519,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       clean = next;
     }
     if (clean.isEmpty) return "0";
-    // بستن خودکار پرانتزهای بازمانده
     final openCount = '('.allMatches(clean).length;
     final closeCount = ')'.allMatches(clean).length;
     if (openCount > closeCount) {
@@ -588,8 +612,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         _rawExpression.isNotEmpty &&
         _lastCleanResult.isNotEmpty) {
       if (_rawExpression != _lastCleanResult) {
-        _history.insert(0, _HistoryItem(_rawExpression, _lastCleanResult));
-        if (_history.length > 30) _history.removeLast();
+        setState(() {
+          _history.insert(0, _HistoryItem(_rawExpression, _lastCleanResult));
+          if (_history.length > 30) _history.removeLast();
+        });
+        _saveHistory(); // ذخیره در حافظه به محض محاسبه جدید
       }
       _rawExpression = _lastCleanResult;
       _recalculate();
@@ -626,89 +653,91 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           textDirection: TextDirection.rtl,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    '🕒 تاریخچه محاسبات',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      color: _neonCyan,
-                    ),
-                  ),
-                  if (_history.isNotEmpty)
-                    TextButton(
-                      onPressed: () {
-                        setState(() => _history.clear());
-                        Navigator.pop(ctx);
-                      },
-                      child: const Text(
-                        'پاکسازی',
-                        style: TextStyle(color: Color(0xFFEF4444)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '🕒 تاریخچه محاسبات',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        color: _neonCyan,
                       ),
                     ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (_history.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 28),
-                  child: Text(
-                    'هنوز محاسبه‌ای ثبت نشده! بعد از هر محاسبه دکمه = رو بزن.',
-                    style: TextStyle(color: _mutedColor, fontSize: 13),
-                  ),
-                )
-              else
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 320),
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: _history.length,
-                    separatorBuilder: (_, __) =>
-                        Divider(color: _mutedColor.withOpacity(0.2)),
-                    itemBuilder: (_, i) {
-                      final item = _history[i];
-                      return ListTile(
-                        dense: true,
-                        onTap: () {
-                          _rawExpression = item.result;
-                          _recalculate();
+                    if (_history.isNotEmpty)
+                      TextButton(
+                        onPressed: () {
+                          setState(() => _history.clear());
+                          _saveHistory(); // ذخیره پاکسازی در حافظه
                           Navigator.pop(ctx);
                         },
-                        title: Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Text(
-                            _formatExpression(item.expr),
-                            textAlign: TextAlign.right,
-                            style: TextStyle(color: _mutedColor, fontSize: 13),
-                          ),
+                        child: const Text(
+                          'پاکسازی',
+                          style: TextStyle(color: Color(0xFFEF4444)),
                         ),
-                        subtitle: Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Text(
-                            "= ${_formatNumberString(item.result)}",
-                            textAlign: TextAlign.right,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: _neonCyan,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 15,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (_history.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    child: Text(
+                      'هنوز محاسبه‌ای ثبت نشده! بعد از هر محاسبه دکمه = رو بزن.',
+                      style: TextStyle(color: _mutedColor, fontSize: 13),
+                    ),
+                  )
+                else
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 320),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: _history.length,
+                      separatorBuilder: (_, __) =>
+                          Divider(color: _mutedColor.withOpacity(0.2)),
+                      itemBuilder: (_, i) {
+                        final item = _history[i];
+                        return ListTile(
+                          dense: true,
+                          onTap: () {
+                            _rawExpression = item.result;
+                            _recalculate();
+                            Navigator.pop(ctx);
+                          },
+                          title: Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: Text(
+                              _formatExpression(item.expr),
+                              textAlign: TextAlign.right,
+                              style:
+                                  TextStyle(color: _mutedColor, fontSize: 13),
                             ),
                           ),
-                        ),
-                      );
-                    },
+                          subtitle: Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: Text(
+                              "= ${_formatNumberString(item.result)}",
+                              textAlign: TextAlign.right,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: _neonCyan,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -829,6 +858,26 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       ),
     );
   }
+
+  // ====== دکمه و پنجره تبدیل‌ها ======
+  void _openConversionsModal() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: _modalBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => _ConversionsWidget(
+        modalBg: _modalBg,
+        neonCyan: _neonCyan,
+        textColor: _textColor,
+        mutedColor: _mutedColor,
+        isLight: _isLight,
+      ),
+    );
+  }
+  // ====================================
 
   Widget _buildWordsBreakdown() {
     if (_errorMsg != null) {
@@ -1160,6 +1209,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   Row(
                     children: [
                       _topBtn(
+                        label: '🔄 تبدیل',
+                        onTap: _openConversionsModal,
+                        highlight: true,
+                      ),
+                      const SizedBox(width: 5),
+                      _topBtn(
                         label: '🕒',
                         onTap: _openHistoryModal,
                       ),
@@ -1174,7 +1229,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       _topBtn(
                         label: '📱 اپ‌ها',
                         onTap: _openOtherAppsModal,
-                        highlight: true,
                       ),
                       const SizedBox(width: 5),
                       _topBtn(label: '📋', onTap: _copyExactResult),
@@ -1363,6 +1417,271 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   ],
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// =====================================================================
+// ویجت جدید برای تبدیل واحدها
+// =====================================================================
+class _ConversionsWidget extends StatefulWidget {
+  final Color modalBg;
+  final Color neonCyan;
+  final Color textColor;
+  final Color mutedColor;
+  final bool isLight;
+
+  const _ConversionsWidget({
+    required this.modalBg,
+    required this.neonCyan,
+    required this.textColor,
+    required this.mutedColor,
+    required this.isLight,
+  });
+
+  @override
+  State<_ConversionsWidget> createState() => _ConversionsWidgetState();
+}
+
+class _ConversionsWidgetState extends State<_ConversionsWidget> {
+  String _selectedCategory = 'طول';
+  String _fromUnit = 'متر';
+  String _toUnit = 'سانتی‌متر';
+  final TextEditingController _controller = TextEditingController(text: '1');
+  String _result = '100';
+
+  final Map<String, Map<String, double>> _conversionFactors = {
+    'طول': {
+      'متر': 1.0,
+      'کیلومتر': 1000.0,
+      'سانتی‌متر': 0.01,
+      'میلی‌متر': 0.001,
+      'اینچ': 0.0254,
+      'فوت': 0.3048,
+    },
+    'وزن': {
+      'کیلوگرم': 1.0,
+      'گرم': 0.001,
+      'میلی‌گرم': 0.000001,
+      'پوند': 0.45359237,
+      'اونس': 0.028349523125,
+    },
+    'دما': {
+      'سلسیوس': 1.0,
+      'فارنهایت': 1.0,
+      'کلوین': 1.0,
+    }
+  };
+
+  void _convert() {
+    final input = double.tryParse(_controller.text);
+    if (input == null) {
+      setState(() => _result = 'خطا');
+      return;
+    }
+
+    double output = 0;
+    if (_selectedCategory == 'دما') {
+      double c = 0;
+      if (_fromUnit == 'سلسیوس') c = input;
+      if (_fromUnit == 'فارنهایت') c = (input - 32) * 5 / 9;
+      if (_fromUnit == 'کلوین') c = input - 273.15;
+
+      if (_toUnit == 'سلسیوس') output = c;
+      if (_toUnit == 'فارنهایت') output = (c * 9 / 5) + 32;
+      if (_toUnit == 'کلوین') output = c + 273.15;
+    } else {
+      final factors = _conversionFactors[_selectedCategory]!;
+      final valInBase = input * factors[_fromUnit]!;
+      output = valInBase / factors[_toUnit]!;
+    }
+
+    // فرمت کردن خروجی برای حذف صفرهای اضافی
+    String resStr = output.toStringAsFixed(6);
+    resStr = resStr.replaceFirst(RegExp(r'\.?0+$'), '');
+    setState(() => _result = resStr);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final units = _conversionFactors[_selectedCategory]!.keys.toList();
+    if (!units.contains(_fromUnit)) _fromUnit = units[0];
+    if (!units.contains(_toUnit)) _toUnit = units[1];
+
+    return SafeArea(
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+              16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '🔄 تبدیل واحدها',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: widget.neonCyan,
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // انتخاب دسته‌بندی
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: _conversionFactors.keys.map((cat) {
+                  final isSel = _selectedCategory == cat;
+                  return ChoiceChip(
+                    label: Text(cat),
+                    selected: isSel,
+                    selectedColor: widget.neonCyan.withOpacity(0.3),
+                    labelStyle: TextStyle(
+                      color: isSel ? widget.neonCyan : widget.textColor,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    onSelected: (val) {
+                      if (val) {
+                        setState(() {
+                          _selectedCategory = cat;
+                          _fromUnit = _conversionFactors[cat]!.keys.first;
+                          _toUnit = _conversionFactors[cat]!.keys.last;
+                          _convert();
+                        });
+                      }
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 20),
+
+              // ورودی
+              TextField(
+                controller: _controller,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true, signed: true),
+                style: TextStyle(
+                    color: widget.textColor,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold),
+                decoration: InputDecoration(
+                  labelText: 'مقدار ورودی',
+                  labelStyle: TextStyle(color: widget.mutedColor),
+                  filled: true,
+                  fillColor: widget.isLight
+                      ? Colors.grey.shade100
+                      : const Color(0xFF162035),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                onChanged: (_) => _convert(),
+              ),
+              const SizedBox(height: 16),
+
+              // انتخاب از واحد به واحد
+              Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      value: _fromUnit,
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: widget.isLight
+                            ? Colors.grey.shade100
+                            : const Color(0xFF162035),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none),
+                      ),
+                      dropdownColor: widget.modalBg,
+                      style: TextStyle(color: widget.textColor),
+                      items: units.map((u) => DropdownMenuItem(
+                          value: u,
+                          child: Text(u,
+                              style: TextStyle(color: widget.textColor)))).toList(),
+                      onChanged: (val) {
+                        if (val != null) {
+                          setState(() => _fromUnit = val);
+                          _convert();
+                        }
+                      },
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: Icon(Icons.arrow_back,
+                        color: widget.neonCyan), // چون RTL هست، فلش به چپ معنی "به" رو میده
+                  ),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      value: _toUnit,
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: widget.isLight
+                            ? Colors.grey.shade100
+                            : const Color(0xFF162035),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none),
+                      ),
+                      dropdownColor: widget.modalBg,
+                      style: TextStyle(color: widget.textColor),
+                      items: units.map((u) => DropdownMenuItem(
+                          value: u,
+                          child: Text(u,
+                              style: TextStyle(color: widget.textColor)))).toList(),
+                      onChanged: (val) {
+                        if (val != null) {
+                          setState(() => _toUnit = val);
+                          _convert();
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              // نمایش نتیجه
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: widget.neonCyan.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: widget.neonCyan.withOpacity(0.4)),
+                ),
+                child: Column(
+                  children: [
+                    Text('نتیجه تبدیل:',
+                        style:
+                            TextStyle(color: widget.mutedColor, fontSize: 13)),
+                    const SizedBox(height: 4),
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        '$_result $_toUnit',
+                        style: TextStyle(
+                          color: widget.neonCyan,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
             ],
           ),
         ),
