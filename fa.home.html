@@ -6,9 +6,9 @@
   <title>MegaCalc | ماشین‌حساب فضایی‌ها 👽</title>
   <meta name="keywords" content="ماشین حساب, ماشین‌حساب, ماشینحساب, ماشین حساب فضایی, ماشین‌حساب‌فضایی, ماشینحساب فضایی, ماشینحساب‌فضایی, ماشینحسابفضایی, ماشین حساب فضایی ها, ماشین‌حساب‌فضایی‌ها, ماشین حساب فضایی‌ها, ماشین‌حساب فضایی‌ها, ماشینحساب فضاییها, ماشینحساب فضایی‌ها, مگاکلک, MegaCalc, megacalc, MEGACALC">
   <meta name="description" content="ماشین‌حساب فضایی‌ها (ماشین حساب فضایی / MegaCalc) — محاسبه اعداد نجومی بدون +e و خواندن عدد به حروف تا ویجینتیلیون.">
-  <link rel="canonical" href="https://megacalc.matin-mohammadi.ir/fa.index.html">
-  <link rel="alternate" hreflang="fa" href="https://megacalc.matin-mohammadi.ir/fa.index.html">
-  <link rel="alternate" hreflang="en" href="https://megacalc.matin-mohammadi.ir/en.index.html">
+  <link rel="canonical" href="https://megacalc.matin-mohammadi.ir/fa.home.html">
+  <link rel="alternate" hreflang="fa" href="https://megacalc.matin-mohammadi.ir/fa.home.html">
+  <link rel="alternate" hreflang="en" href="https://megacalc.matin-mohammadi.ir/en.home.html">
   <link rel="alternate" hreflang="x-default" href="https://megacalc.matin-mohammadi.ir/">
   <style>
     :root {
@@ -26,60 +26,71 @@
       --words-bg: rgba(126, 34, 206, 0.07); --words-border: rgba(126, 34, 206, 0.30);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0; padding: 10px; background-color: var(--bg); color: var(--text);
-      min-height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+    
+    /* فیکس شدن مشکل ارتفاع مرورگر موبایل */
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
+      background-color: var(--bg); color: var(--text);
     }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .app-container {
+      display: flex; flex-direction: column; height: 100dvh; /* استفاده از dvh برای موبایل */
+      padding: 8px; max-width: 600px; margin: 0 auto;
+    }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-shrink: 0; }
     .top-btn {
       background: var(--screen-bg); border: 1.5px solid var(--border); color: var(--text);
-      padding: 6px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      padding: 5px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
     .top-btn.highlight { color: var(--neon-purple); border-color: var(--neon-purple); }
+    
     .screen {
       flex: 1; background: var(--screen-bg); border: 1.5px solid var(--border);
-      border-radius: 20px; padding: 14px; display: flex; flex-direction: column;
-      justify-content: flex-end; margin-bottom: 10px; overflow: hidden;
+      border-radius: 18px; padding: 10px; display: flex; flex-direction: column;
+      justify-content: flex-end; margin-bottom: 8px; overflow: hidden;
     }
-    .expr-text { font-size: 18px; color: var(--muted); text-align: right; direction: ltr; min-height: 25px; margin-bottom: 6px; word-wrap: break-word; }
-    .res-text { font-size: 27px; font-weight: 900; color: var(--neon-cyan); text-align: right; direction: ltr; word-wrap: break-word; }
+    .expr-text { font-size: 16px; color: var(--muted); text-align: right; direction: ltr; min-height: 20px; margin-bottom: 4px; word-wrap: break-word; }
+    .res-text { font-size: 26px; font-weight: 900; color: var(--neon-cyan); text-align: right; direction: ltr; word-wrap: break-word; }
     .res-text.error { color: #ef4444; }
-    .divider { height: 1px; background: var(--muted); opacity: 0.28; margin: 14px 0; }
+    .divider { height: 1px; background: var(--muted); opacity: 0.28; margin: 10px 0; flex-shrink: 0; }
+    
     .words-box {
       background: var(--words-bg); border: 1px solid var(--words-border);
-      border-radius: 14px; padding: 8px 10px; max-height: 130px; overflow-y: auto;
+      border-radius: 12px; padding: 6px 8px; max-height: 80px; overflow-y: auto; flex-shrink: 0;
     }
-    .words-box.sci { max-height: 95px; }
-    .words-text { font-size: 13px; line-height: 1.7; color: var(--text); }
+    .words-box.sci { max-height: 60px; }
+    .words-text { font-size: 12px; line-height: 1.6; color: var(--text); }
     .word-badge {
-      display: inline-block; padding: 2px 7px; border-radius: 8px;
+      display: inline-block; padding: 1px 6px; border-radius: 6px;
       border: 1px solid var(--neon-cyan); background: rgba(0, 245, 212, 0.14);
-      color: var(--neon-cyan); font-weight: 900; font-size: 12.5px; margin: 0 3px;
+      color: var(--neon-cyan); font-weight: 900; font-size: 12px; margin: 0 2px;
     }
     .word-badge.gold { border-color: var(--neon-gold); background: rgba(251, 191, 36, 0.14); color: var(--neon-gold); }
-    .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .keypad.sci { grid-template-columns: repeat(5, 1fr); gap: 7px; }
+
+    /* فیکس شدن کیپد و دکمه‌ها */
+    .keypad-wrapper { flex-shrink: 0; direction: ltr; /* ماشین حساب همیشه چپ به راست است */ }
+    .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .keypad.sci { grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    
     .btn {
       background: var(--btn-bg); border: 1px solid rgba(148, 163, 184, 0.18); color: var(--text);
-      border-radius: 16px; height: 58px; font-size: 22px; font-weight: 900;
-      display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.1s;
+      border-radius: 14px; height: 10vh; max-height: 56px; min-height: 42px;
+      font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.1s;
     }
-    .keypad.sci .btn { height: 46px; font-size: 19px; }
+    .keypad.sci .btn { height: 7.5vh; max-height: 42px; font-size: 17px; }
     .btn:active { transform: scale(0.95); }
-    .btn.op { background: var(--btn-op); color: var(--neon-purple); border-color: rgba(155, 93, 229, 0.35); font-size: 24px; }
-    .btn.sci { background: var(--btn-sci); color: var(--neon-cyan); border-color: rgba(0, 245, 212, 0.30); font-size: 15px; height: 40px; }
+    .btn.op { background: var(--btn-op); color: var(--neon-purple); border-color: rgba(155, 93, 229, 0.35); font-size: 22px; }
+    .btn.sci { background: var(--btn-sci); color: var(--neon-cyan); border-color: rgba(0, 245, 212, 0.30); font-size: 14px; }
     .btn.ac { background: rgba(239, 68, 68, 0.15); color: #ef4444; border-color: rgba(239, 68, 68, 0.35); }
     .btn.del { background: rgba(249, 115, 22, 0.15); color: var(--neon-orange); border-color: rgba(249, 115, 22, 0.35); }
     .btn.zeros { color: var(--neon-gold); font-size: 16px; }
-    .btn.eq {
-      background: linear-gradient(135deg, #f97316, #fbbf24); color: #070a12;
-      border: none; font-size: 26px;
-    }
+    .btn.eq { background: linear-gradient(135deg, #f97316, #fbbf24); color: #070a12; border: none; font-size: 24px; }
+
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 1000; display: none; }
     .modal {
       position: fixed; bottom: 0; left: 0; right: 0; background: var(--screen-bg);
       border-radius: 22px 22px 0 0; padding: 16px 16px 28px; z-index: 1001;
-      max-height: 80vh; display: flex; flex-direction: column;
+      max-height: 70vh; display: flex; flex-direction: column; direction: rtl;
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-title { font-size: 16px; font-weight: 900; color: var(--neon-cyan); }
@@ -96,50 +107,52 @@
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <span style="font-size: 14px; font-weight: 900; color: var(--neon-cyan);">👽 MegaCalc</span>
-    <div style="display: flex; gap: 5px;">
-      <button class="top-btn" id="btnTheme" onclick="toggleTheme()">☀️</button>
-      <button class="top-btn" id="btnCopy" onclick="copyResult()">📋</button>
-      <button class="top-btn highlight" id="btnSci" onclick="toggleSci()">🔬 علمی</button>
-      <button class="top-btn" onclick="openHistory()">🕒</button>
+  <div class="app-container">
+    <div class="top-bar">
+      <span style="font-size: 14px; font-weight: 900; color: var(--neon-cyan);">👽 MegaCalc</span>
+      <div style="display: flex; gap: 5px;">
+        <button class="top-btn" id="btnTheme" onclick="toggleTheme()">☀️</button>
+        <button class="top-btn" id="btnCopy" onclick="copyResult()">📋</button>
+        <button class="top-btn highlight" id="btnSci" onclick="toggleSci()">🔬 علمی</button>
+        <button class="top-btn" onclick="openHistory()">🕒</button>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="expr-text" id="exprDisplay">0</div>
+      <div class="res-text" id="resDisplay">= 0</div>
+      <div class="divider"></div>
+      <div class="words-box" id="wordsBox">
+        <div class="words-text" id="wordsText">👽 اعداد نجومی رو وارد کن! هر چقدر هم بزرگ بشه، بدون e+ تمام رقم‌هاش رو می‌نویسم و از میلیارد تا ویجینتیلیون برات معنی می‌کنم!</div>
+      </div>
+    </div>
+
+    <div class="keypad-wrapper">
+      <div class="keypad" id="keypad">
+        <button class="btn ac" onclick="append('C')">C</button>
+        <button class="btn del" onclick="append('⌫')">⌫</button>
+        <button class="btn op" onclick="append('%')">%</button>
+        <button class="btn op" onclick="append('÷')">÷</button>
+        <button class="btn" onclick="append('7')">7</button>
+        <button class="btn" onclick="append('8')">8</button>
+        <button class="btn" onclick="append('9')">9</button>
+        <button class="btn op" onclick="append('×')">×</button>
+        <button class="btn" onclick="append('4')">4</button>
+        <button class="btn" onclick="append('5')">5</button>
+        <button class="btn" onclick="append('6')">6</button>
+        <button class="btn op" onclick="append('−')">−</button>
+        <button class="btn" onclick="append('1')">1</button>
+        <button class="btn" onclick="append('2')">2</button>
+        <button class="btn" onclick="append('3')">3</button>
+        <button class="btn op" onclick="append('+')">+</button>
+        <button class="btn zeros" onclick="append('00')">00</button>
+        <button class="btn" onclick="append('0')">0</button>
+        <button class="btn" onclick="append('.')">.</button>
+        <button class="btn eq" onclick="append('=')">=</button>
+      </div>
     </div>
   </div>
 
-  <div class="screen">
-    <div class="expr-text" id="exprDisplay">0</div>
-    <div class="res-text" id="resDisplay">= 0</div>
-    <div class="divider"></div>
-    <div class="words-box" id="wordsBox">
-      <div class="words-text" id="wordsText">👽 اعداد نجومی رو وارد کن! هر چقدر هم بزرگ بشه، بدون e+ تمام رقم‌هاش رو می‌نویسم و از میلیارد تا ویجینتیلیون برات معنی می‌کنم!</div>
-    </div>
-  </div>
-
-  <div class="keypad" id="keypad">
-    <!-- Standard Keypad -->
-    <button class="btn ac" onclick="append('C')">C</button>
-    <button class="btn del" onclick="append('⌫')">⌫</button>
-    <button class="btn op" onclick="append('%')">%</button>
-    <button class="btn op" onclick="append('÷')">÷</button>
-    <button class="btn" onclick="append('7')">7</button>
-    <button class="btn" onclick="append('8')">8</button>
-    <button class="btn" onclick="append('9')">9</button>
-    <button class="btn op" onclick="append('×')">×</button>
-    <button class="btn" onclick="append('4')">4</button>
-    <button class="btn" onclick="append('5')">5</button>
-    <button class="btn" onclick="append('6')">6</button>
-    <button class="btn op" onclick="append('−')">−</button>
-    <button class="btn" onclick="append('1')">1</button>
-    <button class="btn" onclick="append('2')">2</button>
-    <button class="btn" onclick="append('3')">3</button>
-    <button class="btn op" onclick="append('+')">+</button>
-    <button class="btn zeros" onclick="append('00')">00</button>
-    <button class="btn" onclick="append('0')">0</button>
-    <button class="btn" onclick="append('.')">.</button>
-    <button class="btn eq" onclick="append('=')">=</button>
-  </div>
-
-  <!-- History Modal -->
   <div class="modal-backdrop" id="modalBackdrop" onclick="closeHistory()"></div>
   <div class="modal" id="historyModal" style="display: none;">
     <div class="modal-header">
@@ -151,7 +164,6 @@
   </div>
 
   <script>
-    // --- BigInt Math Logic ---
     const scaleNamesFa = ["", "هزار", "میلیون", "میلیارد", "تریلیون (هزار میلیارد / همت)", "کوادریلیون (میلیون میلیارد)", "کوینتیلیون (میلیارد میلیارد)", "سکستیلیون", "سپتیلیون", "اکتیلیون", "نونیلیون", "دسیلیون", "آندسیلیون", "دودسیلیون", "تریدسیلیون", "کواتوردسیلیون", "کویندسیلیون", "سکسدسیلیون", "سپتندسیلیون", "اکتودسیلیون", "نومدسیلیون", "ویجینتیلیون"];
 
     class BigDec {
@@ -207,9 +219,7 @@
     }
 
     function subBD(a, b) { return addBD(a, new BigDec(-b.val, b.scale)); }
-
     function mulBD(a, b) { return normalize(new BigDec(a.val * b.val, a.scale + b.scale)); }
-
     function divBD(a, b) {
       if (b.val === 0n) throw "DIV_ZERO";
       const extraPrec = 10;
@@ -219,7 +229,6 @@
       else den *= (10n ** BigInt(-scaleDiff));
       return normalize(new BigDec(num / den, extraPrec));
     }
-
     function powBD(base, exp) {
       let nExp = normalize(exp);
       if (nExp.scale === 0 && nExp.val >= 0n) {
@@ -230,10 +239,8 @@
         if (nBase.val.toString().length * eInt > 20000) throw "TOO_BIG";
         return normalize(new BigDec(nBase.val ** BigInt(eInt), nBase.scale * eInt));
       }
-      let res = Math.pow(base.toDouble(), exp.toDouble());
-      return BigDec.fromDouble(res);
+      return BigDec.fromDouble(Math.pow(base.toDouble(), exp.toDouble()));
     }
-
     function factBD(a) {
       let n = normalize(a);
       if (n.scale !== 0 || n.val < 0n) throw "MATH_ERR";
@@ -242,14 +249,11 @@
       for (let i = 2; i <= limit; i++) res *= BigInt(i);
       return new BigDec(res, 0);
     }
-
     function sqrtBD(a) {
       if (a.val < 0n) throw "MATH_ERR";
       if (a.val === 0n) return new BigDec(0n, 0);
       let prec = 10, shift = 2 * prec - a.scale;
-      let scaled;
-      if (shift >= 0) scaled = a.val * (10n ** BigInt(shift));
-      else scaled = a.val / (10n ** BigInt(-shift));
+      let scaled = shift >= 0 ? a.val * (10n ** BigInt(shift)) : a.val / (10n ** BigInt(-shift));
       if (scaled === 0n) return new BigDec(0n, 0);
       let bitLen = scaled.toString(2).length;
       let x = 1n << BigInt(Math.floor((bitLen + 1) / 2));
@@ -261,7 +265,6 @@
       return normalize(new BigDec(x, prec));
     }
 
-    // Parser
     class ExprParser {
       constructor(src, isDeg) { this.src = src; this.isDeg = isDeg; this.pos = 0; }
       peek() { return this.pos < this.src.length ? this.src[this.pos] : ''; }
@@ -337,7 +340,6 @@
       }
     }
 
-    // --- UI Logic ---
     let rawExpr = "", lastCleanResult = "0", isLight = false, isSci = false, isDeg = true;
     let history = JSON.parse(localStorage.getItem('megacalc_history') || '[]');
 
@@ -429,10 +431,7 @@
 
       if (fracStr) {
         let fracClean = fracStr.replace(/^0+/, '');
-        if (fracClean) {
-           // Simplified fraction reading for web version
-           partsHtml.push(`<span class="word-badge">ممیز ${fracClean}</span>`);
-        }
+        if (fracClean) partsHtml.push(`<span class="word-badge">ممیز ${fracClean}</span>`);
       }
       
       let totalDigits = intStr.length;
@@ -601,7 +600,6 @@
       closeHistory();
     }
 
-    // Start
     recalculate();
   </script>
 </body>
