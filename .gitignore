@@ -1,5 +1,6 @@
 *.keystore
 *.jks
+*-base64.txt
 *.bak
 key.properties
 build/
