@@ -93,7 +93,7 @@ class _HistoryItem {
   final String result;
   const _HistoryItem(this.expr, this.result);
 
-  // اضافه شده برای ذخیره در SharedPreferences
+  // برای ذخیره در SharedPreferences
   Map<String, dynamic> toJson() => {'expr': expr, 'result': result};
   factory _HistoryItem.fromJson(Map<String, dynamic> json) =>
       _HistoryItem(json['expr'], json['result']);
@@ -859,26 +859,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     );
   }
 
-  // ====== دکمه و پنجره تبدیل‌ها ======
-  void _openConversionsModal() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: _modalBg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (ctx) => _ConversionsWidget(
-        modalBg: _modalBg,
-        neonCyan: _neonCyan,
-        textColor: _textColor,
-        mutedColor: _mutedColor,
-        isLight: _isLight,
-      ),
-    );
-  }
-  // ====================================
-
   Widget _buildWordsBreakdown() {
     if (_errorMsg != null) {
       return Text(
@@ -1209,12 +1189,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   Row(
                     children: [
                       _topBtn(
-                        label: '🔄 تبدیل',
-                        onTap: _openConversionsModal,
-                        highlight: true,
-                      ),
-                      const SizedBox(width: 5),
-                      _topBtn(
                         label: '🕒',
                         onTap: _openHistoryModal,
                       ),
@@ -1229,6 +1203,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       _topBtn(
                         label: '📱 اپ‌ها',
                         onTap: _openOtherAppsModal,
+                        highlight: true,
                       ),
                       const SizedBox(width: 5),
                       _topBtn(label: '📋', onTap: _copyExactResult),
@@ -1417,271 +1392,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// =====================================================================
-// ویجت جدید برای تبدیل واحدها
-// =====================================================================
-class _ConversionsWidget extends StatefulWidget {
-  final Color modalBg;
-  final Color neonCyan;
-  final Color textColor;
-  final Color mutedColor;
-  final bool isLight;
-
-  const _ConversionsWidget({
-    required this.modalBg,
-    required this.neonCyan,
-    required this.textColor,
-    required this.mutedColor,
-    required this.isLight,
-  });
-
-  @override
-  State<_ConversionsWidget> createState() => _ConversionsWidgetState();
-}
-
-class _ConversionsWidgetState extends State<_ConversionsWidget> {
-  String _selectedCategory = 'طول';
-  String _fromUnit = 'متر';
-  String _toUnit = 'سانتی‌متر';
-  final TextEditingController _controller = TextEditingController(text: '1');
-  String _result = '100';
-
-  final Map<String, Map<String, double>> _conversionFactors = {
-    'طول': {
-      'متر': 1.0,
-      'کیلومتر': 1000.0,
-      'سانتی‌متر': 0.01,
-      'میلی‌متر': 0.001,
-      'اینچ': 0.0254,
-      'فوت': 0.3048,
-    },
-    'وزن': {
-      'کیلوگرم': 1.0,
-      'گرم': 0.001,
-      'میلی‌گرم': 0.000001,
-      'پوند': 0.45359237,
-      'اونس': 0.028349523125,
-    },
-    'دما': {
-      'سلسیوس': 1.0,
-      'فارنهایت': 1.0,
-      'کلوین': 1.0,
-    }
-  };
-
-  void _convert() {
-    final input = double.tryParse(_controller.text);
-    if (input == null) {
-      setState(() => _result = 'خطا');
-      return;
-    }
-
-    double output = 0;
-    if (_selectedCategory == 'دما') {
-      double c = 0;
-      if (_fromUnit == 'سلسیوس') c = input;
-      if (_fromUnit == 'فارنهایت') c = (input - 32) * 5 / 9;
-      if (_fromUnit == 'کلوین') c = input - 273.15;
-
-      if (_toUnit == 'سلسیوس') output = c;
-      if (_toUnit == 'فارنهایت') output = (c * 9 / 5) + 32;
-      if (_toUnit == 'کلوین') output = c + 273.15;
-    } else {
-      final factors = _conversionFactors[_selectedCategory]!;
-      final valInBase = input * factors[_fromUnit]!;
-      output = valInBase / factors[_toUnit]!;
-    }
-
-    // فرمت کردن خروجی برای حذف صفرهای اضافی
-    String resStr = output.toStringAsFixed(6);
-    resStr = resStr.replaceFirst(RegExp(r'\.?0+$'), '');
-    setState(() => _result = resStr);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final units = _conversionFactors[_selectedCategory]!.keys.toList();
-    if (!units.contains(_fromUnit)) _fromUnit = units[0];
-    if (!units.contains(_toUnit)) _toUnit = units[1];
-
-    return SafeArea(
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-              16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '🔄 تبدیل واحدها',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  color: widget.neonCyan,
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // انتخاب دسته‌بندی
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: _conversionFactors.keys.map((cat) {
-                  final isSel = _selectedCategory == cat;
-                  return ChoiceChip(
-                    label: Text(cat),
-                    selected: isSel,
-                    selectedColor: widget.neonCyan.withOpacity(0.3),
-                    labelStyle: TextStyle(
-                      color: isSel ? widget.neonCyan : widget.textColor,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    onSelected: (val) {
-                      if (val) {
-                        setState(() {
-                          _selectedCategory = cat;
-                          _fromUnit = _conversionFactors[cat]!.keys.first;
-                          _toUnit = _conversionFactors[cat]!.keys.last;
-                          _convert();
-                        });
-                      }
-                    },
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 20),
-
-              // ورودی
-              TextField(
-                controller: _controller,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true, signed: true),
-                style: TextStyle(
-                    color: widget.textColor,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold),
-                decoration: InputDecoration(
-                  labelText: 'مقدار ورودی',
-                  labelStyle: TextStyle(color: widget.mutedColor),
-                  filled: true,
-                  fillColor: widget.isLight
-                      ? Colors.grey.shade100
-                      : const Color(0xFF162035),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-                onChanged: (_) => _convert(),
-              ),
-              const SizedBox(height: 16),
-
-              // انتخاب از واحد به واحد
-              Row(
-                children: [
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      value: _fromUnit,
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: widget.isLight
-                            ? Colors.grey.shade100
-                            : const Color(0xFF162035),
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none),
-                      ),
-                      dropdownColor: widget.modalBg,
-                      style: TextStyle(color: widget.textColor),
-                      items: units.map((u) => DropdownMenuItem(
-                          value: u,
-                          child: Text(u,
-                              style: TextStyle(color: widget.textColor)))).toList(),
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() => _fromUnit = val);
-                          _convert();
-                        }
-                      },
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Icon(Icons.arrow_back,
-                        color: widget.neonCyan), // چون RTL هست، فلش به چپ معنی "به" رو میده
-                  ),
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      value: _toUnit,
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: widget.isLight
-                            ? Colors.grey.shade100
-                            : const Color(0xFF162035),
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none),
-                      ),
-                      dropdownColor: widget.modalBg,
-                      style: TextStyle(color: widget.textColor),
-                      items: units.map((u) => DropdownMenuItem(
-                          value: u,
-                          child: Text(u,
-                              style: TextStyle(color: widget.textColor)))).toList(),
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() => _toUnit = val);
-                          _convert();
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // نمایش نتیجه
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: widget.neonCyan.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: widget.neonCyan.withOpacity(0.4)),
-                ),
-                child: Column(
-                  children: [
-                    Text('نتیجه تبدیل:',
-                        style:
-                            TextStyle(color: widget.mutedColor, fontSize: 13)),
-                    const SizedBox(height: 4),
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Text(
-                        '$_result $_toUnit',
-                        style: TextStyle(
-                          color: widget.neonCyan,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
             ],
           ),
         ),
