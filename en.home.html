@@ -32,7 +32,8 @@
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-shrink: 0; }
     .top-btn { background: var(--screen-bg); border: 1.5px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
     .top-btn.highlight { color: var(--neon-purple); border-color: var(--neon-purple); }
-    .screen { flex: 1; background: var(--screen-bg); border: 1.5px solid var(--border); border-radius: 18px; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 8px; overflow: hidden; }
+    .screen {
+      position: relative; flex: 1; background: var(--screen-bg); border: 1.5px solid var(--border); border-radius: 18px; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 8px; overflow: hidden; }
     .expr-text { font-size: 16px; color: var(--muted); text-align: right; min-height: 20px; margin-bottom: 4px; word-wrap: break-word; }
     .res-text { font-size: 26px; font-weight: 900; color: var(--neon-cyan); text-align: right; word-wrap: break-word; }
     .res-text.error { color: #ef4444; }
@@ -73,14 +74,19 @@
       <span style="font-size: 14px; font-weight: 900; color: var(--neon-cyan);">👽 MegaCalc</span>
       <div style="display: flex; gap: 5px;">
         <button class="top-btn" id="btnTheme" onclick="toggleTheme()">☀️</button>
-        <button class="top-btn" id="btnCopy" onclick="copyResult()">📋</button>
-        <button class="top-btn" id="btnPaste" onclick="pasteResult()">📥</button>
+        
         <button class="top-btn highlight" id="btnSci" onclick="toggleSci()">🔬 Sci</button>
         <button class="top-btn" onclick="openHistory()">🕒</button>
       </div>
     </div>
 
     <div class="screen">
+
+      <div style="position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 10;">
+        <button class="top-btn" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(5px); border: 1px solid var(--border); padding: 4px 8px; font-size: 14px;" onclick="copyResult()">📋</button>
+        <button class="top-btn" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(5px); border: 1px solid var(--border); padding: 4px 8px; font-size: 14px;" onclick="pasteResult()">📥</button>
+      </div>
+
       <div class="expr-text" id="exprDisplay">0</div>
       <div class="res-text" id="resDisplay">= 0</div>
       <div class="divider"></div>

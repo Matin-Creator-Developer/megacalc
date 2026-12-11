@@ -1246,6 +1246,16 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      // دکمه‌های کپی و پیست بالای کادر
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          _topBtn(label: '📋', onTap: _copyExactResult),
+                          const SizedBox(width: 5),
+                          _topBtn(label: '📥', onTap: _pasteFromClipboard),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
                       Flexible(
                         child: SingleChildScrollView(
                           reverse: true,
