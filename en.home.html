@@ -74,6 +74,7 @@
       <div style="display: flex; gap: 5px;">
         <button class="top-btn" id="btnTheme" onclick="toggleTheme()">☀️</button>
         <button class="top-btn" id="btnCopy" onclick="copyResult()">📋</button>
+        <button class="top-btn" id="btnPaste" onclick="pasteResult()">📥</button>
         <button class="top-btn highlight" id="btnSci" onclick="toggleSci()">🔬 Sci</button>
         <button class="top-btn" onclick="openHistory()">🕒</button>
       </div>
@@ -514,6 +515,18 @@
           <button class="btn eq" onclick="append('=')">=</button>
         `;
       }
+    }
+
+    function pasteResult() {
+      navigator.clipboard.readText().then(text => {
+        let cleanText = text.replace(/[^0-9.]/g, '');
+        if (cleanText) {
+          rawExpr += cleanText;
+          recalculate();
+        }
+      }).catch(err => {
+        alert("مرورگر شما اجازه دسترسی به کلیپ‌بورد را نداد یا دسترسی نیاز به تایید داره!");
+      });
     }
 
     function copyResult() {

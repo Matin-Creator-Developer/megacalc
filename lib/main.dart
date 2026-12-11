@@ -640,6 +640,19 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     );
   }
 
+  Future<void> _pasteFromClipboard() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (data != null && data.text != null) {
+      final cleanText = data.text!.replaceAll(RegExp(r'[^0-9.]'), '');
+      if (cleanText.isNotEmpty) {
+        setState(() {
+          _rawExpression += cleanText;
+        });
+        _recalculate();
+      }
+    }
+  }
+
   void _openHistoryModal() {
     showModalBottomSheet(
       context: context,
