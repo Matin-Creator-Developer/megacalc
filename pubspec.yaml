@@ -1,28 +1,25 @@
 name: megacalc
-description: ماشین‌حساب فضایی‌ها - محاسبات نجومی و بی‌نهایت با تبدیل اعداد بزرگ به حروف فارسی
+description: "Astronomical Calculator with BigInt"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+1
 
 environment:
-  sdk: '>=3.2.0 <4.0.0'
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
-  url_launcher: ^6.2.6
-  shared_preferences: ^2.2.3
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.3.2
+  url_launcher: ^6.3.0
+  flutter_poolakey: ^2.2.0+1.0.0
+  myket_iap: ^2.0.1
   flutter_launcher_icons: ^0.13.1
 
 flutter_launcher_icons:
-  android: true
-  ios: false
-  image_path: "megacalc_icon.png"
-  adaptive_icon_background: "#070a12"
-  adaptive_icon_foreground: "megacalc_icon.png"
+  android: "launcher_icon"
+  ios: true
+  image_path: "icon.png"
 
 flutter:
   uses-material-design: true
