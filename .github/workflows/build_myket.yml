@@ -59,6 +59,15 @@ jobs:
                       with open(pmanifest, "w", encoding="utf-8") as f: f.write(pm_new)
           POOLAKEY_FIX_EOF
 
+
+      - name: Exclude Duplicate Billing Classes
+        run: |
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i '/implementation("com.github.cafebazaar.Poolakey:poolakey/a\        exclude(group = "com.android.vending", module = "billing")' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i '/implementation "com.github.cafebazaar.Poolakey:poolakey/a\        exclude group: "com.android.vending", module: "billing"' android/app/build.gradle
+          fi
+
       - name: Build APK
         env:
           STORE_RSA_KEY: ${{ secrets.MYKET_RSA_KEY }}
