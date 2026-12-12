@@ -4,12 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>MegaCalc | ماشین‌حساب فضایی‌ها 👽</title>
-  <meta name="keywords" content="ماشین حساب, ماشین‌حساب, ماشینحساب, ماشین حساب فضایی, ماشین‌حساب‌فضایی, ماشینحساب فضایی, ماشینحساب‌فضایی, ماشینحسابفضایی, ماشین حساب فضایی ها, ماشین‌حساب‌فضایی‌ها, ماشین حساب فضایی‌ها, ماشین‌حساب فضایی‌ها, ماشینحساب فضاییها, ماشینحساب فضایی‌ها, مگاکلک, MegaCalc, megacalc, MEGACALC">
-  <meta name="description" content="ماشین‌حساب فضایی‌ها (ماشین حساب فضایی / MegaCalc) — محاسبه اعداد نجومی بدون +e و خواندن عدد به حروف تا ویجینتیلیون.">
+  <meta name="keywords" content="ماشین حساب, ماشین‌حساب, ماشینحساب, ماشین حساب فضایی, مگاکلک, MegaCalc">
+  <meta name="description" content="ماشین‌حساب فضایی‌ها (MegaCalc) — محاسبه اعداد نجومی بدون +e و خواندن عدد به حروف تا ویجینتیلیون.">
   <link rel="canonical" href="https://megacalc.matin-mohammadi.ir/fa.home.html">
-  <link rel="alternate" hreflang="fa" href="https://megacalc.matin-mohammadi.ir/fa.home.html">
-  <link rel="alternate" hreflang="en" href="https://megacalc.matin-mohammadi.ir/en.home.html">
-  <link rel="alternate" hreflang="x-default" href="https://megacalc.matin-mohammadi.ir/">
   <style>
     :root {
       --bg: #070a12; --screen-bg: #0f1626; --btn-bg: #162035;
@@ -18,66 +15,27 @@
       --neon-gold: #fbbf24; --text: #f8fafc; --muted: #94a3b8;
       --words-bg: rgba(155, 93, 229, 0.12); --words-border: rgba(155, 93, 229, 0.40);
     }
-    body.light-mode {
-      --bg: #f1f5f9; --screen-bg: #ffffff; --btn-bg: #ffffff;
-      --btn-op: #f3e8ff; --btn-sci: #e0f2fe; --border: rgba(13, 148, 136, 0.35);
-      --neon-cyan: #0d9488; --neon-purple: #7e22ce; --neon-orange: #ea580c;
-      --neon-gold: #d97706; --text: #0f172a; --muted: #64748b;
-      --words-bg: rgba(126, 34, 206, 0.07); --words-border: rgba(126, 34, 206, 0.30);
-    }
+    body.light-mode { --bg: #f1f5f9; --screen-bg: #ffffff; --btn-bg: #ffffff; --btn-op: #f3e8ff; --btn-sci: #e0f2fe; --border: rgba(13, 148, 136, 0.35); --neon-cyan: #0d9488; --neon-purple: #7e22ce; --neon-orange: #ea580c; --neon-gold: #d97706; --text: #0f172a; --muted: #64748b; --words-bg: rgba(126, 34, 206, 0.07); --words-border: rgba(126, 34, 206, 0.30); }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: system-ui, -apple-system, sans-serif; }
-    
-    /* فیکس شدن مشکل ارتفاع مرورگر موبایل */
-    html, body {
-      margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
-      background-color: var(--bg); color: var(--text);
-    }
-    .app-container {
-      display: flex; flex-direction: column; height: 100dvh; /* استفاده از dvh برای موبایل */
-      padding: 8px; max-width: 600px; margin: 0 auto;
-    }
-
+    html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background-color: var(--bg); color: var(--text); }
+    .app-container { display: flex; flex-direction: column; height: 100dvh; padding: 8px; max-width: 600px; margin: 0 auto; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-shrink: 0; }
-    .top-btn {
-      background: var(--screen-bg); border: 1.5px solid var(--border); color: var(--text);
-      padding: 5px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
-    }
+    .top-btn { background: var(--screen-bg); border: 1.5px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
     .top-btn.highlight { color: var(--neon-purple); border-color: var(--neon-purple); }
-    
-    .screen {
-      position: relative;
-      flex: 1; background: var(--screen-bg); border: 1.5px solid var(--border);
-      border-radius: 18px; padding: 10px; display: flex; flex-direction: column;
-      justify-content: flex-end; margin-bottom: 8px; overflow: hidden;
-    }
+    .screen { flex: 1; background: var(--screen-bg); border: 1.5px solid var(--border); border-radius: 18px; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 8px; overflow: hidden; position: relative; }
     .expr-text { font-size: 16px; color: var(--muted); text-align: right; direction: ltr; min-height: 20px; margin-bottom: 4px; word-wrap: break-word; }
     .res-text { font-size: 26px; font-weight: 900; color: var(--neon-cyan); text-align: right; direction: ltr; word-wrap: break-word; }
     .res-text.error { color: #ef4444; }
     .divider { height: 1px; background: var(--muted); opacity: 0.28; margin: 10px 0; flex-shrink: 0; }
-    
-    .words-box {
-      background: var(--words-bg); border: 1px solid var(--words-border);
-      border-radius: 12px; padding: 6px 8px; max-height: 80px; overflow-y: auto; flex-shrink: 0;
-    }
+    .words-box { background: var(--words-bg); border: 1px solid var(--words-border); border-radius: 12px; padding: 6px 8px; max-height: 80px; overflow-y: auto; flex-shrink: 0; }
     .words-box.sci { max-height: 60px; }
     .words-text { font-size: 12px; line-height: 1.6; color: var(--text); }
-    .word-badge {
-      display: inline-block; padding: 1px 6px; border-radius: 6px;
-      border: 1px solid var(--neon-cyan); background: rgba(0, 245, 212, 0.14);
-      color: var(--neon-cyan); font-weight: 900; font-size: 12px; margin: 0 2px;
-    }
+    .word-badge { display: inline-block; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--neon-cyan); background: rgba(0, 245, 212, 0.14); color: var(--neon-cyan); font-weight: 900; font-size: 12px; margin: 0 2px; }
     .word-badge.gold { border-color: var(--neon-gold); background: rgba(251, 191, 36, 0.14); color: var(--neon-gold); }
-
-    /* فیکس شدن کیپد و دکمه‌ها */
-    .keypad-wrapper { flex-shrink: 0; direction: ltr; /* ماشین حساب همیشه چپ به راست است */ }
+    .keypad-wrapper { flex-shrink: 0; direction: ltr; }
     .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .keypad.sci { grid-template-columns: repeat(5, 1fr); gap: 5px; }
-    
-    .btn {
-      background: var(--btn-bg); border: 1px solid rgba(148, 163, 184, 0.18); color: var(--text);
-      border-radius: 14px; height: 10vh; max-height: 56px; min-height: 42px;
-      font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.1s;
-    }
+    .btn { background: var(--btn-bg); border: 1px solid rgba(148, 163, 184, 0.18); color: var(--text); border-radius: 14px; height: 10vh; max-height: 56px; min-height: 42px; font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.1s; }
     .keypad.sci .btn { height: 7.5vh; max-height: 42px; font-size: 17px; }
     .btn:active { transform: scale(0.95); }
     .btn.op { background: var(--btn-op); color: var(--neon-purple); border-color: rgba(155, 93, 229, 0.35); font-size: 22px; }
@@ -86,25 +44,29 @@
     .btn.del { background: rgba(249, 115, 22, 0.15); color: var(--neon-orange); border-color: rgba(249, 115, 22, 0.35); }
     .btn.zeros { color: var(--neon-gold); font-size: 16px; }
     .btn.eq { background: linear-gradient(135deg, #f97316, #fbbf24); color: #070a12; border: none; font-size: 24px; }
-
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 1000; display: none; }
-    .modal {
-      position: fixed; bottom: 0; left: 0; right: 0; background: var(--screen-bg);
-      border-radius: 22px 22px 0 0; padding: 16px 16px 28px; z-index: 1001;
-      max-height: 70vh; display: flex; flex-direction: column; direction: rtl;
-    }
+    .modal { position: fixed; bottom: 0; left: 0; right: 0; background: var(--screen-bg); border-radius: 22px 22px 0 0; padding: 16px 16px 28px; z-index: 1001; max-height: 70vh; display: flex; flex-direction: column; direction: rtl; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-title { font-size: 16px; font-weight: 900; color: var(--neon-cyan); }
     .modal-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
     .history-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; }
-    .history-item {
-      background: var(--bg); padding: 10px; border-radius: 12px; border: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
-    }
+    .history-item { background: var(--bg); padding: 10px; border-radius: 12px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .history-item-text { direction: ltr; text-align: right; width: 100%; }
     .history-item-expr { font-size: 12px; color: var(--muted); }
     .history-item-res { font-size: 15px; color: var(--neon-cyan); font-weight: 900; word-break: break-all; }
     .btn-clear-hist { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid #ef4444; border-radius: 10px; padding: 6px 12px; font-weight: bold; cursor: pointer; font-size: 12px; }
+    .menu-list { display: flex; flex-direction: column; gap: 8px; }
+    .menu-item { display: flex; align-items: center; gap: 12px; background: var(--bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border); cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none; }
+    .menu-item:hover { background: var(--btn-bg); }
+    .menu-item .icon { font-size: 20px; }
+    .copy-paste-group { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; z-index: 10; }
+    .copy-paste-group .top-btn { padding: 3px 7px; font-size: 13px; background: var(--btn-bg); }
+    .more-apps-list { display: flex; flex-direction: column; gap: 8px; }
+    .app-link-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 12px; color: #fff; text-decoration: none; font-weight: 800; font-size: 13.5px; }
+    .app-link-btn.bm { background: #059669; }
+    .app-link-btn.pz { background: #2563eb; }
+    .app-link-btn.dn { background: #d946ef; }
+    .donate-note { font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.7; margin-bottom: 14px; }
   </style>
 </head>
 <body>
@@ -113,512 +75,88 @@
       <span style="font-size: 14px; font-weight: 900; color: var(--neon-cyan);">👽 MegaCalc</span>
       <div style="display: flex; gap: 5px;">
         <button class="top-btn" id="btnTheme" onclick="toggleTheme()">☀️</button>
-        
         <button class="top-btn highlight" id="btnSci" onclick="toggleSci()">🔬 علمی</button>
-        <button class="top-btn" onclick="openHistory()">🕒</button>
+        <button class="top-btn" onclick="openMenu()">☰</button>
       </div>
     </div>
-
     <div class="screen">
-
-      <div style="position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 10;">
-        <button class="top-btn" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(5px); border: 1px solid var(--border); padding: 4px 8px; font-size: 14px;" onclick="copyResult()">📋</button>
-        <button class="top-btn" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(5px); border: 1px solid var(--border); padding: 4px 8px; font-size: 14px;" onclick="pasteResult()">📥</button>
+      <div class="copy-paste-group">
+        <button class="top-btn" onclick="copyResult()">📋</button>
+        <button class="top-btn" onclick="pasteResult()">📥</button>
       </div>
-
       <div class="expr-text" id="exprDisplay">0</div>
       <div class="res-text" id="resDisplay">= 0</div>
       <div class="divider"></div>
-      <div class="words-box" id="wordsBox">
-        <div class="words-text" id="wordsText">👽 اعداد نجومی رو وارد کن! هر چقدر هم بزرگ بشه، بدون e+ تمام رقم‌هاش رو می‌نویسم و از میلیارد تا ویجینتیلیون برات معنی می‌کنم!</div>
-      </div>
+      <div class="words-box" id="wordsBox"><div class="words-text" id="wordsText">👽 اعداد نجومی رو وارد کن! هر چقدر هم بزرگ بشه، بدون e+ تمام رقم‌هاش رو می‌نویسم و از میلیارد تا ویجینتیلیون برات معنی می‌کنم!</div></div>
     </div>
-
-    <div class="keypad-wrapper">
-      <div class="keypad" id="keypad">
-        <button class="btn ac" onclick="append('C')">C</button>
-        <button class="btn del" onclick="append('⌫')">⌫</button>
-        <button class="btn op" onclick="append('%')">%</button>
-        <button class="btn op" onclick="append('÷')">÷</button>
-        <button class="btn" onclick="append('7')">7</button>
-        <button class="btn" onclick="append('8')">8</button>
-        <button class="btn" onclick="append('9')">9</button>
-        <button class="btn op" onclick="append('×')">×</button>
-        <button class="btn" onclick="append('4')">4</button>
-        <button class="btn" onclick="append('5')">5</button>
-        <button class="btn" onclick="append('6')">6</button>
-        <button class="btn op" onclick="append('−')">−</button>
-        <button class="btn" onclick="append('1')">1</button>
-        <button class="btn" onclick="append('2')">2</button>
-        <button class="btn" onclick="append('3')">3</button>
-        <button class="btn op" onclick="append('+')">+</button>
-        <button class="btn zeros" onclick="append('00')">00</button>
-        <button class="btn" onclick="append('0')">0</button>
-        <button class="btn" onclick="append('.')">.</button>
-        <button class="btn eq" onclick="append('=')">=</button>
-      </div>
-    </div>
+    <div class="keypad-wrapper"><div class="keypad" id="keypad">
+      <button class="btn ac" onclick="append('C')">C</button><button class="btn del" onclick="append('⌫')">⌫</button><button class="btn op" onclick="append('%')">%</button><button class="btn op" onclick="append('÷')">÷</button>
+      <button class="btn" onclick="append('7')">7</button><button class="btn" onclick="append('8')">8</button><button class="btn" onclick="append('9')">9</button><button class="btn op" onclick="append('×')">×</button>
+      <button class="btn" onclick="append('4')">4</button><button class="btn" onclick="append('5')">5</button><button class="btn" onclick="append('6')">6</button><button class="btn op" onclick="append('−')">−</button>
+      <button class="btn" onclick="append('1')">1</button><button class="btn" onclick="append('2')">2</button><button class="btn" onclick="append('3')">3</button><button class="btn op" onclick="append('+')">+</button>
+      <button class="btn zeros" onclick="append('00')">00</button><button class="btn" onclick="append('0')">0</button><button class="btn" onclick="append('.')">.</button><button class="btn eq" onclick="append('=')">=</button>
+    </div></div>
   </div>
-
-  <div class="modal-backdrop" id="modalBackdrop" onclick="closeHistory()"></div>
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal()"></div>
   <div class="modal" id="historyModal" style="display: none;">
-    <div class="modal-header">
-      <div class="modal-title">🕒 تاریخچه محاسبات</div>
-      <button class="btn-clear-hist" onclick="clearHistory()">پاکسازی</button>
-    </div>
+    <div class="modal-header"><div class="modal-title">🕒 تاریخچه محاسبات</div><button class="btn-clear-hist" onclick="clearHistory()">پاکسازی</button></div>
     <div class="history-list" id="historyList"></div>
-    <button class="modal-close" style="margin-top: 10px; text-align: center;" onclick="closeHistory()">بستن پنجره ✕</button>
+    <button class="modal-close" style="margin-top: 10px; text-align: center;" onclick="closeModal()">بستن پنجره ✕</button>
   </div>
-
+  <div class="modal" id="menuModal" style="display: none;">
+    <div class="modal-header"><div class="modal-title">☰ منوی مگاکلک</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="menu-list">
+      <div class="menu-item" onclick="openRating()"><span class="icon">⭐</span> امتیاز دادن به برنامه</div>
+      <div class="menu-item" onclick="openMoreApps()"><span class="icon">🚀</span> برنامه‌های بیشتر ما</div>
+      <div class="menu-item" onclick="openDonate()"><span class="icon">❤️</span> حمایت مالی</div>
+    </div>
+  </div>
+  <div class="modal" id="moreAppsModal" style="display: none;">
+    <div class="modal-header"><div class="modal-title">🚀 برنامه‌های بیشتر ما</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="more-apps-list">
+      <a href="https://cafebazaar.ir/app/ir.matinmohammadi.bodymod" class="app-link-btn bm" target="_blank">🛒 دانلود بادی‌مود از بازار</a>
+      <a href="https://cafebazaar.ir/app/ir.matinmohammadi.puzzle" class="app-link-btn pz" target="_blank">🧩 دانلود پازل هوشمند از بازار</a>
+    </div>
+  </div>
+  <div class="modal" id="donateModal" style="display: none;">
+    <div class="modal-header"><div class="modal-title">❤️ حمایت مالی</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <p class="donate-note">این یک حمایت داوطلبانه است. شما می‌توانید از طریق لینک زیر (با کارت بانکی یا رمزارز) از ما حمایت کنید.</p>
+    <a href="https://donito.me/mcd_donate" class="app-link-btn dn" target="_blank" style="background: #d946ef;">💳 حمایت از طریق دونیتو (ریالی و رمزارزی)</a>
+  </div>
   <script>
     const scaleNamesFa = ["", "هزار", "میلیون", "میلیارد", "تریلیون (هزار میلیارد / همت)", "کوادریلیون (میلیون میلیارد)", "کوینتیلیون (میلیارد میلیارد)", "سکستیلیون", "سپتیلیون", "اکتیلیون", "نونیلیون", "دسیلیون", "آندسیلیون", "دودسیلیون", "تریدسیلیون", "کواتوردسیلیون", "کویندسیلیون", "سکسدسیلیون", "سپتندسیلیون", "اکتودسیلیون", "نومدسیلیون", "ویجینتیلیون"];
-
-    class BigDec {
-      constructor(val, scale) { this.val = BigInt(val); this.scale = scale; }
-      toDouble() { return parseFloat(this.toString()); }
-      static fromDouble(d) {
-        if (isNaN(d) || !isFinite(d)) throw "MATH_ERR";
-        if (d === 0) return new BigDec(0n, 0);
-        if (Math.abs(d) < 1e-12) return new BigDec(0n, 0);
-        let s = d.toFixed(10).replace(/\.?0+$/, '');
-        return BigDec.parse(s);
-      }
-      static parse(str) {
-        let sign = 1n;
-        if (str.startsWith('-')) { sign = -1n; str = str.slice(1); }
-        else if (str.startsWith('+')) str = str.slice(1);
-        const parts = str.split('.');
-        const intPart = parts[0] || "0";
-        const fracPart = parts[1] || "";
-        const scale = fracPart.length;
-        let combined = (intPart + fracPart).replace(/^0+/, '');
-        if (!combined) combined = "0";
-        return new BigDec(sign * BigInt(combined), scale);
-      }
-      toString() {
-        let isNeg = this.val < 0n;
-        let v = isNeg ? -this.val : this.val;
-        let s = v.toString();
-        if (this.scale > 0) {
-          if (s.length <= this.scale) s = "0." + "0".repeat(this.scale - s.length) + s;
-          else {
-            let cut = s.length - this.scale;
-            s = s.slice(0, cut) + "." + s.slice(cut);
-          }
-          s = s.replace(/\.?0+$/, '');
-        }
-        return (isNeg && s !== "0" ? "-" : "") + s;
-      }
-    }
-
-    function normalize(bd) {
-      if (bd.val === 0n) return new BigDec(0n, 0);
-      let v = bd.val, s = bd.scale, ten = 10n;
-      while (s > 0 && v % ten === 0n) { v /= ten; s--; }
-      return new BigDec(v, s);
-    }
-
-    function addBD(a, b) {
-      const maxS = Math.max(a.scale, b.scale);
-      const vA = a.val * (10n ** BigInt(maxS - a.scale));
-      const vB = b.val * (10n ** BigInt(maxS - b.scale));
-      return normalize(new BigDec(vA + vB, maxS));
-    }
-
+    class BigDec { constructor(val, scale) { this.val = BigInt(val); this.scale = scale; } toDouble() { return parseFloat(this.toString()); } static fromDouble(d) { if (isNaN(d) || !isFinite(d)) throw "MATH_ERR"; if (d === 0) return new BigDec(0n, 0); if (Math.abs(d) < 1e-12) return new BigDec(0n, 0); let s = d.toFixed(10).replace(/\.?0+$/, ''); return BigDec.parse(s); } static parse(str) { let sign = 1n; if (str.startsWith('-')) { sign = -1n; str = str.slice(1); } else if (str.startsWith('+')) str = str.slice(1); const parts = str.split('.'); const intPart = parts[0] || "0"; const fracPart = parts[1] || ""; const scale = fracPart.length; let combined = (intPart + fracPart).replace(/^0+/, ''); if (!combined) combined = "0"; return new BigDec(sign * BigInt(combined), scale); } toString() { let isNeg = this.val < 0n; let v = isNeg ? -this.val : this.val; let s = v.toString(); if (this.scale > 0) { if (s.length <= this.scale) s = "0." + "0".repeat(this.scale - s.length) + s; else { let cut = s.length - this.scale; s = s.slice(0, cut) + "." + s.slice(cut); } s = s.replace(/\.?0+$/, ''); } return (isNeg && s !== "0" ? "-" : "") + s; } }
+    function normalize(bd) { if (bd.val === 0n) return new BigDec(0n, 0); let v = bd.val, s = bd.scale, ten = 10n; while (s > 0 && v % ten === 0n) { v /= ten; s--; } return new BigDec(v, s); }
+    function addBD(a, b) { const maxS = Math.max(a.scale, b.scale); const vA = a.val * (10n ** BigInt(maxS - a.scale)); const vB = b.val * (10n ** BigInt(maxS - b.scale)); return normalize(new BigDec(vA + vB, maxS)); }
     function subBD(a, b) { return addBD(a, new BigDec(-b.val, b.scale)); }
     function mulBD(a, b) { return normalize(new BigDec(a.val * b.val, a.scale + b.scale)); }
-    function divBD(a, b) {
-      if (b.val === 0n) throw "DIV_ZERO";
-      const extraPrec = 10;
-      const scaleDiff = (b.scale - a.scale) + extraPrec;
-      let num = a.val, den = b.val;
-      if (scaleDiff >= 0) num *= (10n ** BigInt(scaleDiff));
-      else den *= (10n ** BigInt(-scaleDiff));
-      return normalize(new BigDec(num / den, extraPrec));
-    }
-    function powBD(base, exp) {
-      let nExp = normalize(exp);
-      if (nExp.scale === 0 && nExp.val >= 0n) {
-        if (nExp.val > 5000n) throw "TOO_BIG";
-        let eInt = Number(nExp.val);
-        if (eInt === 0) return new BigDec(1n, 0);
-        let nBase = normalize(base);
-        if (nBase.val.toString().length * eInt > 20000) throw "TOO_BIG";
-        return normalize(new BigDec(nBase.val ** BigInt(eInt), nBase.scale * eInt));
-      }
-      return BigDec.fromDouble(Math.pow(base.toDouble(), exp.toDouble()));
-    }
-    function factBD(a) {
-      let n = normalize(a);
-      if (n.scale !== 0 || n.val < 0n) throw "MATH_ERR";
-      if (n.val > 2000n) throw "TOO_BIG";
-      let limit = Number(n.val), res = 1n;
-      for (let i = 2; i <= limit; i++) res *= BigInt(i);
-      return new BigDec(res, 0);
-    }
-    function sqrtBD(a) {
-      if (a.val < 0n) throw "MATH_ERR";
-      if (a.val === 0n) return new BigDec(0n, 0);
-      let prec = 10, shift = 2 * prec - a.scale;
-      let scaled = shift >= 0 ? a.val * (10n ** BigInt(shift)) : a.val / (10n ** BigInt(-shift));
-      if (scaled === 0n) return new BigDec(0n, 0);
-      let bitLen = scaled.toString(2).length;
-      let x = 1n << BigInt(Math.floor((bitLen + 1) / 2));
-      while (true) {
-        let y = (x + scaled / x) / 2n;
-        if (y >= x) break;
-        x = y;
-      }
-      return normalize(new BigDec(x, prec));
-    }
-
-    class ExprParser {
-      constructor(src, isDeg) { this.src = src; this.isDeg = isDeg; this.pos = 0; }
-      peek() { return this.pos < this.src.length ? this.src[this.pos] : ''; }
-      matchStr(s) { if (this.src.startsWith(s, this.pos)) { this.pos += s.length; return true; } return false; }
-      parse() { return this.parseAddSub(); }
-      parseAddSub() {
-        let left = this.parseMulDiv();
-        while (this.pos < this.src.length) {
-          let ch = this.peek();
-          if (ch === '+') { this.pos++; left = addBD(left, this.parseMulDiv()); }
-          else if (ch === '-') { this.pos++; left = subBD(left, this.parseMulDiv()); }
-          else break;
-        }
-        return left;
-      }
-      parseMulDiv() {
-        let left = this.parseUnary();
-        while (this.pos < this.src.length) {
-          let ch = this.peek();
-          if (ch === '×' || ch === '*') { this.pos++; left = mulBD(left, this.parseUnary()); }
-          else if (ch === '÷' || ch === '/') { this.pos++; left = divBD(left, this.parseUnary()); }
-          else if (ch === '(' || ch === 'π' || ch === 'e' || ch === '√' || /[a-z]/.test(ch)) left = mulBD(left, this.parseUnary());
-          else break;
-        }
-        return left;
-      }
-      parseUnary() {
-        if (this.peek() === '+') { this.pos++; return this.parseUnary(); }
-        if (this.peek() === '-') { this.pos++; let v = this.parseUnary(); return new BigDec(-v.val, v.scale); }
-        return this.parsePower();
-      }
-      parsePower() {
-        let base = this.parsePostfix();
-        if (this.peek() === '^') { this.pos++; return powBD(base, this.parseUnary()); }
-        return base;
-      }
-      parsePostfix() {
-        let val = this.parsePrimary();
-        while (this.pos < this.src.length) {
-          let ch = this.peek();
-          if (ch === '!') { this.pos++; val = factBD(val); }
-          else if (ch === '%') { this.pos++; val = divBD(val, new BigDec(100n, 0)); }
-          else break;
-        }
-        return val;
-      }
-      parsePrimary() {
-        if (this.peek() === '(') { this.pos++; let val = this.parseAddSub(); if (this.peek() === ')') this.pos++; return val; }
-        if (this.matchStr('π')) return BigDec.parse('3.1415926535');
-        if (this.matchStr('e')) return BigDec.parse('2.7182818284');
-        if (this.matchStr('√')) return sqrtBD(this.parsePrimary());
-        for (let fn of ['sin', 'cos', 'tan', 'log', 'ln']) {
-          if (this.matchStr(fn)) return this.applyFunc(fn, this.parsePrimary());
-        }
-        let start = this.pos;
-        while (this.pos < this.src.length && /[\d.]/.test(this.src[this.pos])) this.pos++;
-        if (start === this.pos) return new BigDec(0n, 0);
-        return BigDec.parse(this.src.substring(start, this.pos));
-      }
-      applyFunc(fn, arg) {
-        let d = arg.toDouble();
-        let rad = this.isDeg ? d * Math.PI / 180 : d;
-        let out;
-        if (fn === 'sin') out = Math.sin(rad);
-        else if (fn === 'cos') out = Math.cos(rad);
-        else if (fn === 'tan') {
-          if (this.isDeg && (d % 180 === 90 || d % 180 === -90)) throw "MATH_ERR";
-          out = Math.tan(rad);
-        }
-        else if (fn === 'log') { if (d <= 0) throw "MATH_ERR"; out = Math.log10(d); }
-        else if (fn === 'ln') { if (d <= 0) throw "MATH_ERR"; out = Math.log(d); }
-        return BigDec.fromDouble(out);
-      }
-    }
-
+    function divBD(a, b) { if (b.val === 0n) throw "DIV_ZERO"; const extraPrec = 10; const scaleDiff = (b.scale - a.scale) + extraPrec; let num = a.val, den = b.val; if (scaleDiff >= 0) num *= (10n ** BigInt(scaleDiff)); else den *= (10n ** BigInt(-scaleDiff)); return normalize(new BigDec(num / den, extraPrec)); }
+    function powBD(base, exp) { let nExp = normalize(exp); if (nExp.scale === 0 && nExp.val >= 0n) { if (nExp.val > 5000n) throw "TOO_BIG"; let eInt = Number(nExp.val); if (eInt === 0) return new BigDec(1n, 0); let nBase = normalize(base); if (nBase.val.toString().length * eInt > 20000) throw "TOO_BIG"; return normalize(new BigDec(nBase.val ** BigInt(eInt), nBase.scale * eInt)); } return BigDec.fromDouble(Math.pow(base.toDouble(), exp.toDouble())); }
+    function factBD(a) { let n = normalize(a); if (n.scale !== 0 || n.val < 0n) throw "MATH_ERR"; if (n.val > 2000n) throw "TOO_BIG"; let limit = Number(n.val), res = 1n; for (let i = 2; i <= limit; i++) res *= BigInt(i); return new BigDec(res, 0); }
+    function sqrtBD(a) { if (a.val < 0n) throw "MATH_ERR"; if (a.val === 0n) return new BigDec(0n, 0); let prec = 10, shift = 2 * prec - a.scale; let scaled = shift >= 0 ? a.val * (10n ** BigInt(shift)) : a.val / (10n ** BigInt(-shift)); if (scaled === 0n) return new BigDec(0n, 0); let bitLen = scaled.toString(2).length; let x = 1n << BigInt(Math.floor((bitLen + 1) / 2)); while (true) { let y = (x + scaled / x) / 2n; if (y >= x) break; x = y; } return normalize(new BigDec(x, prec)); }
+    class ExprParser { constructor(src, isDeg) { this.src = src; this.isDeg = isDeg; this.pos = 0; } peek() { return this.pos < this.src.length ? this.src[this.pos] : ''; } matchStr(s) { if (this.src.startsWith(s, this.pos)) { this.pos += s.length; return true; } return false; } parse() { return this.parseAddSub(); } parseAddSub() { let left = this.parseMulDiv(); while (this.pos < this.src.length) { let ch = this.peek(); if (ch === '+') { this.pos++; left = addBD(left, this.parseMulDiv()); } else if (ch === '-') { this.pos++; left = subBD(left, this.parseMulDiv()); } else break; } return left; } parseMulDiv() { let left = this.parseUnary(); while (this.pos < this.src.length) { let ch = this.peek(); if (ch === '×' || ch === '*') { this.pos++; left = mulBD(left, this.parseUnary()); } else if (ch === '÷' || ch === '/') { this.pos++; left = divBD(left, this.parseUnary()); } else if (ch === '(' || ch === 'π' || ch === 'e' || ch === '√' || /[a-z]/.test(ch)) left = mulBD(left, this.parseUnary()); else break; } return left; } parseUnary() { if (this.peek() === '+') { this.pos++; return this.parseUnary(); } if (this.peek() === '-') { this.pos++; let v = this.parseUnary(); return new BigDec(-v.val, v.scale); } return this.parsePower(); } parsePower() { let base = this.parsePostfix(); if (this.peek() === '^') { this.pos++; return powBD(base, this.parseUnary()); } return base; } parsePostfix() { let val = this.parsePrimary(); while (this.pos < this.src.length) { let ch = this.peek(); if (ch === '!') { this.pos++; val = factBD(val); } else if (ch === '%') { this.pos++; val = divBD(val, new BigDec(100n, 0)); } else break; } return val; } parsePrimary() { if (this.peek() === '(') { this.pos++; let val = this.parseAddSub(); if (this.peek() === ')') this.pos++; return val; } if (this.matchStr('π')) return BigDec.parse('3.1415926535'); if (this.matchStr('e')) return BigDec.parse('2.7182818284'); if (this.matchStr('√')) return sqrtBD(this.parsePrimary()); for (let fn of ['sin', 'cos', 'tan', 'log', 'ln']) { if (this.matchStr(fn)) return this.applyFunc(fn, this.parsePrimary()); } let start = this.pos; while (this.pos < this.src.length && /[\d.]/.test(this.src[this.pos])) this.pos++; if (start === this.pos) return new BigDec(0n, 0); return BigDec.parse(this.src.substring(start, this.pos)); } applyFunc(fn, arg) { let d = arg.toDouble(); let rad = this.isDeg ? d * Math.PI / 180 : d; let out; if (fn === 'sin') out = Math.sin(rad); else if (fn === 'cos') out = Math.cos(rad); else if (fn === 'tan') { if (this.isDeg && (d % 180 === 90 || d % 180 === -90)) throw "MATH_ERR"; out = Math.tan(rad); } else if (fn === 'log') { if (d <= 0) throw "MATH_ERR"; out = Math.log10(d); } else if (fn === 'ln') { if (d <= 0) throw "MATH_ERR"; out = Math.log(d); } return BigDec.fromDouble(out); } }
     let rawExpr = "", lastCleanResult = "0", isLight = false, isSci = false, isDeg = true;
     let history = JSON.parse(localStorage.getItem('megacalc_history') || '[]');
-
-    function formatNumber(numStr) {
-      if (!numStr) return "0";
-      let parts = numStr.split('.');
-      let intPart = parts[0], fracPart = parts.length > 1 ? '.' + parts[1] : '';
-      let isNeg = intPart.startsWith('-');
-      if (isNeg) intPart = intPart.slice(1);
-      let formatted = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      return (isNeg ? '-' : '') + formatted + fracPart;
-    }
-
-    function formatExpr(expr) {
-      if (!expr) return "0";
-      return expr.replace(/\d+(\.\d+)?/g, match => formatNumber(match));
-    }
-
-    function evaluate(expr) {
-      let clean = expr;
-      while (true) {
-        let next = clean.replace(/(sin|cos|tan|log|ln|√)?[×÷+\-^.(]+$/, '');
-        if (next === clean) break;
-        clean = next;
-      }
-      if (!clean) return "0";
-      let openCount = (clean.match(/\(/g) || []).length;
-      let closeCount = (clean.match(/\)/g) || []).length;
-      if (openCount > closeCount) clean += ')'.repeat(openCount - closeCount);
-      let parser = new ExprParser(clean, isDeg);
-      return parser.parse().toString();
-    }
-
-    function recalculate() {
-      let exprDisp = document.getElementById('exprDisplay');
-      let resDisp = document.getElementById('resDisplay');
-      let wordsText = document.getElementById('wordsText');
-      exprDisp.innerText = formatExpr(rawExpr);
-
-      if (!rawExpr) {
-        resDisp.innerText = "= 0";
-        resDisp.classList.remove('error');
-        wordsText.innerHTML = "👽 اعداد نجومی رو وارد کن! هر چقدر هم بزرگ بشه، بدون e+ تمام رقم‌هاش رو می‌نویسم و از میلیارد تا ویجینتیلیون برات معنی می‌کنم!";
-        return;
-      }
-
-      try {
-        let exact = evaluate(rawExpr);
-        lastCleanResult = exact;
-        resDisp.innerText = "= " + formatNumber(exact);
-        resDisp.classList.remove('error');
-        renderWords(exact);
-      } catch (e) {
-        resDisp.innerText = e === "DIV_ZERO" ? "⛔ تقسیم بر صفر!" : (e === "TOO_BIG" ? "🌌 عدد بیش از حد فضایی شد!" : "⛔ خطای محاسبه!");
-        resDisp.classList.add('error');
-        wordsText.innerHTML = resDisp.innerText;
-      }
-    }
-
-    function renderWords(numStr) {
-      let wordsText = document.getElementById('wordsText');
-      if (numStr === "0") { wordsText.innerText = "۰ (صفر)"; return; }
-      
-      let isNeg = numStr.startsWith('-');
-      if (isNeg) numStr = numStr.slice(1);
-      
-      let parts = numStr.split('.');
-      let intStr = parts[0] || "0", fracStr = parts[1] || "";
-      
-      let groups = [];
-      for (let i = intStr.length; i > 0; i -= 3) groups.push(intStr.substring(Math.max(0, i - 3), i));
-      
-      let partsHtml = [];
-      if (isNeg) partsHtml.push('<span style="font-size:13px; font-weight:800; margin-left:4px;">منفی</span>');
-
-      let hasNonZero = false;
-      for (let idx = groups.length - 1; idx >= 0; idx--) {
-        let val = parseInt(groups[idx], 10);
-        if (val === 0) continue;
-        hasNonZero = true;
-        let unit = idx < scaleNamesFa.length ? scaleNamesFa[idx] : `(۱۰ به توان ${idx * 3})`;
-        let badgeClass = idx >= 3 ? 'word-badge gold' : 'word-badge';
-        let text = unit ? `${val} ${unit}` : `${val}`;
-        partsHtml.push(`<span class="${badgeClass}">${text}</span>`);
-        if (idx > 0 && groups.slice(0, idx).some(g => parseInt(g, 10) !== 0)) partsHtml.push('<span style="font-size:13px; margin:0 3px;">و</span>');
-      }
-      
-      if (!hasNonZero) partsHtml.push('<span class="word-badge">۰</span>');
-
-      if (fracStr) {
-        let fracClean = fracStr.replace(/^0+/, '');
-        if (fracClean) partsHtml.push(`<span class="word-badge">ممیز ${fracClean}</span>`);
-      }
-      
-      let totalDigits = intStr.length;
-      let header = `<div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;">📏 تعداد ارقام صحیح: <span style="color:var(--neon-cyan); font-weight:900;">${totalDigits} رقم</span>${totalDigits >= 10 ? ' 🔥 (عبور از مرز میلیارد!)' : ''}</div>`;
-      
-      wordsText.innerHTML = header + partsHtml.join('');
-    }
-
-    function append(val) {
-      if (val === 'C') rawExpr = "";
-      else if (val === '⌫') {
-        for (let fn of ['sin(', 'cos(', 'tan(', 'log(', 'ln(', '√(']) {
-          if (rawExpr.endsWith(fn)) { rawExpr = rawExpr.slice(0, -fn.length); recalculate(); return; }
-        }
-        rawExpr = rawExpr.slice(0, -1);
-      }
-      else if (val === '=') {
-        if (rawExpr !== lastCleanResult && !document.getElementById('resDisplay').classList.contains('error')) {
-          history.unshift({ expr: rawExpr, res: lastCleanResult });
-          if (history.length > 30) history.pop();
-          localStorage.setItem('megacalc_history', JSON.stringify(history));
-        }
-        rawExpr = lastCleanResult;
-      }
-      else if ("×÷+-^".includes(val)) {
-        if (!rawExpr) { if (val === '−' || val === '-') rawExpr = '-'; }
-        else if ("×÷+-^".includes(rawExpr.slice(-1))) rawExpr = rawExpr.slice(0, -1) + val;
-        else rawExpr += val;
-      }
-      else if (val === '.') {
-        let parts = rawExpr.split(/[×÷+\-^()]/);
-        let curr = parts[parts.length - 1];
-        if (!curr.includes('.')) rawExpr += curr === "" ? "0." : ".";
-      }
-      else rawExpr += val;
-      recalculate();
-    }
-
-    function toggleTheme() {
-      isLight = !isLight;
-      document.body.classList.toggle('light-mode', isLight);
-      document.getElementById('btnTheme').innerText = isLight ? '🌙' : '☀️';
-    }
-
-    function toggleSci() {
-      isSci = !isSci;
-      const kp = document.getElementById('keypad');
-      const btn = document.getElementById('btnSci');
-      btn.classList.toggle('highlight', isSci);
-      kp.className = 'keypad' + (isSci ? ' sci' : '');
-      document.getElementById('wordsBox').className = 'words-box' + (isSci ? ' sci' : '');
-      
-      if (isSci) {
-        kp.innerHTML = `
-          <button class="btn sci" onclick="append('${isDeg ? 'DEG' : 'RAD'}')" id="btnDeg">${isDeg ? 'DEG' : 'RAD'}</button>
-          <button class="btn sci" onclick="append('sin(')">sin</button>
-          <button class="btn sci" onclick="append('cos(')">cos</button>
-          <button class="btn sci" onclick="append('tan(')">tan</button>
-          <button class="btn sci" onclick="append('π')">π</button>
-          <button class="btn sci" onclick="append('^')">x^y</button>
-          <button class="btn sci" onclick="append('√(')">√x</button>
-          <button class="btn sci" onclick="append('!')">x!</button>
-          <button class="btn sci" onclick="append('log(')">log</button>
-          <button class="btn sci" onclick="append('ln(')">ln</button>
-          <button class="btn sci" onclick="append('(')">(</button>
-          <button class="btn sci" onclick="append(')')">)</button>
-          <button class="btn sci" onclick="append('%')">%</button>
-          <button class="btn sci" onclick="append('e')">e</button>
-          <button class="btn sci" onclick="append('1÷(')">1/x</button>
-          <button class="btn ac" onclick="append('C')">C</button>
-          <button class="btn del" onclick="append('⌫')">⌫</button>
-          <button class="btn zeros" onclick="append('000')">000</button>
-          <button class="btn op" onclick="append('÷')">÷</button>
-          <button class="btn op" onclick="append('×')">×</button>
-          <button class="btn" onclick="append('7')">7</button>
-          <button class="btn" onclick="append('8')">8</button>
-          <button class="btn" onclick="append('9')">9</button>
-          <button class="btn op" onclick="append('−')">−</button>
-          <button class="btn" onclick="append('4')">4</button>
-          <button class="btn" onclick="append('5')">5</button>
-          <button class="btn" onclick="append('6')">6</button>
-          <button class="btn op" onclick="append('+')">+</button>
-          <button class="btn" onclick="append('1')">1</button>
-          <button class="btn" onclick="append('2')">2</button>
-          <button class="btn" onclick="append('3')">3</button>
-          <button class="btn zeros" onclick="append('00')">00</button>
-          <button class="btn" onclick="append('0')">0</button>
-          <button class="btn" onclick="append('.')">.</button>
-          <button class="btn eq" onclick="append('=')">=</button>
-        `;
-        document.getElementById('btnDeg').onclick = () => {
-          isDeg = !isDeg;
-          document.getElementById('btnDeg').innerText = isDeg ? 'DEG' : 'RAD';
-          recalculate();
-        };
-      } else {
-        kp.innerHTML = `
-          <button class="btn ac" onclick="append('C')">C</button>
-          <button class="btn del" onclick="append('⌫')">⌫</button>
-          <button class="btn op" onclick="append('%')">%</button>
-          <button class="btn op" onclick="append('÷')">÷</button>
-          <button class="btn" onclick="append('7')">7</button>
-          <button class="btn" onclick="append('8')">8</button>
-          <button class="btn" onclick="append('9')">9</button>
-          <button class="btn op" onclick="append('×')">×</button>
-          <button class="btn" onclick="append('4')">4</button>
-          <button class="btn" onclick="append('5')">5</button>
-          <button class="btn" onclick="append('6')">6</button>
-          <button class="btn op" onclick="append('−')">−</button>
-          <button class="btn" onclick="append('1')">1</button>
-          <button class="btn" onclick="append('2')">2</button>
-          <button class="btn" onclick="append('3')">3</button>
-          <button class="btn op" onclick="append('+')">+</button>
-          <button class="btn zeros" onclick="append('00')">00</button>
-          <button class="btn" onclick="append('0')">0</button>
-          <button class="btn" onclick="append('.')">.</button>
-          <button class="btn eq" onclick="append('=')">=</button>
-        `;
-      }
-    }
-
-    function pasteResult() {
-      navigator.clipboard.readText().then(text => {
-        let cleanText = text.replace(/[^0-9.]/g, '');
-        if (cleanText) {
-          rawExpr += cleanText;
-          recalculate();
-        }
-      }).catch(err => {
-        alert("مرورگر شما اجازه دسترسی به کلیپ‌بورد را نداد یا دسترسی نیاز به تایید داره!");
-      });
-    }
-
-    function copyResult() {
-      if (lastCleanResult) {
-        navigator.clipboard.writeText(formatNumber(lastCleanResult)).then(() => {
-          alert('✅ عدد کامل کپی شد:\n' + formatNumber(lastCleanResult));
-        });
-      }
-    }
-
-    function openHistory() {
-      document.getElementById('modalBackdrop').style.display = 'block';
-      document.getElementById('historyModal').style.display = 'flex';
-      renderHistory();
-    }
-
-    function closeHistory() {
-      document.getElementById('modalBackdrop').style.display = 'none';
-      document.getElementById('historyModal').style.display = 'none';
-    }
-
-    function clearHistory() {
-      history = [];
-      localStorage.setItem('megacalc_history', JSON.stringify(history));
-      renderHistory();
-    }
-
-    function renderHistory() {
-      let list = document.getElementById('historyList');
-      if (history.length === 0) {
-        list.innerHTML = '<div style="color:var(--muted); text-align:center; padding:20px 0;">هنوز محاسبه‌ای ثبت نشده!</div>';
-        return;
-      }
-      list.innerHTML = history.map(item => `
-        <div class="history-item" onclick="useHistory('${item.res.replace(/'/g, "\\'")}')">
-          <div class="history-item-text">
-            <div class="history-item-expr">${formatExpr(item.expr)}</div>
-            <div class="history-item-res">= ${formatNumber(item.res)}</div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function useHistory(res) {
-      rawExpr = res;
-      recalculate();
-      closeHistory();
-    }
-
+    function formatNumber(numStr) { if (!numStr) return "0"; let parts = numStr.split('.'); let intPart = parts[0], fracPart = parts.length > 1 ? '.' + parts[1] : ''; let isNeg = intPart.startsWith('-'); if (isNeg) intPart = intPart.slice(1); let formatted = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (isNeg ? '-' : '') + formatted + fracPart; }
+    function formatExpr(expr) { if (!expr) return "0"; return expr.replace(/\d+(\.\d+)?/g, match => formatNumber(match)); }
+    function evaluate(expr) { let clean = expr; while (true) { let next = clean.replace(/(sin|cos|tan|log|ln|√)?[×÷+\-^.(]+$/, ''); if (next === clean) break; clean = next; } if (!clean) return "0"; let openCount = (clean.match(/\(/g) || []).length; let closeCount = (clean.match(/\)/g) || []).length; if (openCount > closeCount) clean += ')'.repeat(openCount - closeCount); let parser = new ExprParser(clean, isDeg); return parser.parse().toString(); }
+    function recalculate() { let exprDisp = document.getElementById('exprDisplay'); let resDisp = document.getElementById('resDisplay'); let wordsText = document.getElementById('wordsText'); exprDisp.innerText = formatExpr(rawExpr); if (!rawExpr) { resDisp.innerText = "= 0"; resDisp.classList.remove('error'); wordsText.innerHTML = "👽 اعداد نجومی رو وارد کن! هر چقدر هم بزرگ بشه، بدون e+ تمام رقم‌هاش رو می‌نویسم و از میلیارد تا ویجینتیلیون برات معنی می‌کنم!"; return; } try { let exact = evaluate(rawExpr); lastCleanResult = exact; resDisp.innerText = "= " + formatNumber(exact); resDisp.classList.remove('error'); renderWords(exact); } catch (e) { resDisp.innerText = e === "DIV_ZERO" ? "⛔ تقسیم بر صفر!" : (e === "TOO_BIG" ? "🌌 عدد بیش از حد فضایی شد!" : "⛔ خطای محاسبه!"); resDisp.classList.add('error'); wordsText.innerHTML = resDisp.innerText; } }
+    function renderWords(numStr) { let wordsText = document.getElementById('wordsText'); if (numStr === "0") { wordsText.innerText = "۰ (صفر)"; return; } let isNeg = numStr.startsWith('-'); if (isNeg) numStr = numStr.slice(1); let parts = numStr.split('.'); let intStr = parts[0] || "0", fracStr = parts[1] || ""; let groups = []; for (let i = intStr.length; i > 0; i -= 3) groups.push(intStr.substring(Math.max(0, i - 3), i)); let partsHtml = []; if (isNeg) partsHtml.push('<span style="font-size:13px; font-weight:800; margin-left:4px;">منفی</span>'); let hasNonZero = false; for (let idx = groups.length - 1; idx >= 0; idx--) { let val = parseInt(groups[idx], 10); if (val === 0) continue; hasNonZero = true; let unit = idx < scaleNamesFa.length ? scaleNamesFa[idx] : `(۱۰ به توان ${idx * 3})`; let badgeClass = idx >= 3 ? 'word-badge gold' : 'word-badge'; let text = unit ? `${val} ${unit}` : `${val}`; partsHtml.push(`<span class="${badgeClass}">${text}</span>`); if (idx > 0 && groups.slice(0, idx).some(g => parseInt(g, 10) !== 0)) partsHtml.push('<span style="font-size:13px; margin:0 3px;">و</span>'); } if (!hasNonZero) partsHtml.push('<span class="word-badge">۰</span>'); if (fracStr) { let fracClean = fracStr.replace(/^0+/, ''); if (fracClean) partsHtml.push(`<span class="word-badge">ممیز ${fracClean}</span>`); } let totalDigits = intStr.length; let header = `<div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;">📏 تعداد ارقام صحیح: <span style="color:var(--neon-cyan); font-weight:900;">${totalDigits} رقم</span>${totalDigits >= 10 ? ' 🔥 (عبور از مرز میلیارد!)' : ''}</div>`; wordsText.innerHTML = header + partsHtml.join(''); }
+    function append(val) { if (val === 'C') rawExpr = ""; else if (val === '⌫') { for (let fn of ['sin(', 'cos(', 'tan(', 'log(', 'ln(', '√(']) { if (rawExpr.endsWith(fn)) { rawExpr = rawExpr.slice(0, -fn.length); recalculate(); return; } } rawExpr = rawExpr.slice(0, -1); } else if (val === '=') { if (rawExpr !== lastCleanResult && !document.getElementById('resDisplay').classList.contains('error')) { history.unshift({ expr: rawExpr, res: lastCleanResult }); if (history.length > 30) history.pop(); localStorage.setItem('megacalc_history', JSON.stringify(history)); } rawExpr = lastCleanResult; } else if ("×÷+-^".includes(val)) { if (!rawExpr) { if (val === '−' || val === '-') rawExpr = '-'; } else if ("×÷+-^".includes(rawExpr.slice(-1))) rawExpr = rawExpr.slice(0, -1) + val; else rawExpr += val; } else if (val === '.') { let parts = rawExpr.split(/[×÷+\-^()]/); let curr = parts[parts.length - 1]; if (!curr.includes('.')) rawExpr += curr === "" ? "0." : "."; } else rawExpr += val; recalculate(); }
+    function toggleTheme() { isLight = !isLight; document.body.classList.toggle('light-mode', isLight); document.getElementById('btnTheme').innerText = isLight ? '🌙' : '☀️'; }
+    function toggleSci() { isSci = !isSci; const kp = document.getElementById('keypad'); const btn = document.getElementById('btnSci'); btn.classList.toggle('highlight', isSci); kp.className = 'keypad' + (isSci ? ' sci' : ''); document.getElementById('wordsBox').className = 'words-box' + (isSci ? ' sci' : ''); if (isSci) { kp.innerHTML = `<button class="btn sci" onclick="append('${isDeg ? 'DEG' : 'RAD'}')" id="btnDeg">${isDeg ? 'DEG' : 'RAD'}</button><button class="btn sci" onclick="append('sin(')">sin</button><button class="btn sci" onclick="append('cos(')">cos</button><button class="btn sci" onclick="append('tan(')">tan</button><button class="btn sci" onclick="append('π')">π</button><button class="btn sci" onclick="append('^')">x^y</button><button class="btn sci" onclick="append('√(')">√x</button><button class="btn sci" onclick="append('!')">x!</button><button class="btn sci" onclick="append('log(')">log</button><button class="btn sci" onclick="append('ln(')">ln</button><button class="btn sci" onclick="append('(')">(</button><button class="btn sci" onclick="append(')')">)</button><button class="btn sci" onclick="append('%')">%</button><button class="btn sci" onclick="append('e')">e</button><button class="btn sci" onclick="append('1÷(')">1/x</button><button class="btn ac" onclick="append('C')">C</button><button class="btn del" onclick="append('⌫')">⌫</button><button class="btn zeros" onclick="append('000')">000</button><button class="btn op" onclick="append('÷')">÷</button><button class="btn op" onclick="append('×')">×</button><button class="btn" onclick="append('7')">7</button><button class="btn" onclick="append('8')">8</button><button class="btn" onclick="append('9')">9</button><button class="btn op" onclick="append('−')">−</button><button class="btn" onclick="append('4')">4</button><button class="btn" onclick="append('5')">5</button><button class="btn" onclick="append('6')">6</button><button class="btn op" onclick="append('+')">+</button><button class="btn" onclick="append('1')">1</button><button class="btn" onclick="append('2')">2</button><button class="btn" onclick="append('3')">3</button><button class="btn zeros" onclick="append('00')">00</button><button class="btn" onclick="append('0')">0</button><button class="btn" onclick="append('.')">.</button><button class="btn eq" onclick="append('=')">=</button>`; document.getElementById('btnDeg').onclick = () => { isDeg = !isDeg; document.getElementById('btnDeg').innerText = isDeg ? 'DEG' : 'RAD'; recalculate(); }; } else { kp.innerHTML = `<button class="btn ac" onclick="append('C')">C</button><button class="btn del" onclick="append('⌫')">⌫</button><button class="btn op" onclick="append('%')">%</button><button class="btn op" onclick="append('÷')">÷</button><button class="btn" onclick="append('7')">7</button><button class="btn" onclick="append('8')">8</button><button class="btn" onclick="append('9')">9</button><button class="btn op" onclick="append('×')">×</button><button class="btn" onclick="append('4')">4</button><button class="btn" onclick="append('5')">5</button><button class="btn" onclick="append('6')">6</button><button class="btn op" onclick="append('−')">−</button><button class="btn" onclick="append('1')">1</button><button class="btn" onclick="append('2')">2</button><button class="btn" onclick="append('3')">3</button><button class="btn op" onclick="append('+')">+</button><button class="btn zeros" onclick="append('00')">00</button><button class="btn" onclick="append('0')">0</button><button class="btn" onclick="append('.')">.</button><button class="btn eq" onclick="append('=')">=</button>`; } }
+    function copyResult() { if (lastCleanResult) { navigator.clipboard.writeText(formatNumber(lastCleanResult)).then(() => { alert('✅ عدد کامل کپی شد:\n' + formatNumber(lastCleanResult)); }); } }
+    function pasteResult() { navigator.clipboard.readText().then(text => { let cleanText = text.replace(/[^0-9.]/g, ''); if (cleanText) { rawExpr += cleanText; recalculate(); } }).catch(err => { alert("مرورگر شما اجازه دسترسی به کلیپ‌بورد را نداد!"); }); }
+    function openModal(id) { document.getElementById('modalBackdrop').style.display = 'block'; document.getElementById(id).style.display = 'flex'; }
+    function closeModal() { document.getElementById('modalBackdrop').style.display = 'none'; document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+    function openHistory() { renderHistory(); openModal('historyModal'); }
+    function openMenu() { openModal('menuModal'); }
+    function openMoreApps() { openModal('moreAppsModal'); }
+    function openDonate() { openModal('donateModal'); }
+    function openRating() { window.open('https://cafebazaar.ir/app/ir.matinmohammadi.megacalc', '_blank'); closeModal(); }
+    function renderHistory() { let list = document.getElementById('historyList'); if (history.length === 0) { list.innerHTML = '<div style="color:var(--muted); text-align:center; padding:20px 0;">هنوز محاسبه‌ای ثبت نشده!</div>'; return; } list.innerHTML = history.map(item => `<div class="history-item" onclick="useHistory('${item.res.replace(/'/g, "\\'")}')"><div class="history-item-text"><div class="history-item-expr">${formatExpr(item.expr)}</div><div class="history-item-res">= ${formatNumber(item.res)}</div></div></div>`).join(''); }
+    function clearHistory() { history = []; localStorage.setItem('megacalc_history', JSON.stringify(history)); renderHistory(); }
+    function useHistory(res) { rawExpr = res; recalculate(); closeModal(); }
     recalculate();
   </script>
 </body>

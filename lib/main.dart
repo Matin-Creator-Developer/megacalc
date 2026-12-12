@@ -445,7 +445,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           if (_history.length > 30) _history.removeLast();
         });
         _saveHistory();
-        _checkRating(); // فراخوانی سیستم امتیازدهی
       }
       _rawExpression = _lastCleanResult;
       _recalculate();
@@ -454,44 +453,13 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
   // ====== سیستم امتیازدهی ======
   Future<void> _checkRating() async {
-    final prefs = await SharedPreferences.getInstance();
-    int calcCount = prefs.getInt('megacalc_calc_count') ?? 0;
-    if (prefs.getBool('megacalc_rated') == true) return;
-
-    calcCount++;
-    await prefs.setInt('megacalc_calc_count', calcCount);
-
-    const milestones = [5, 50, 500, 5000, 50000];
-    if (milestones.contains(calcCount)) {
-      if (!mounted) return;
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: _modalBg,
-          title: Text('از ماشین‌حساب راضی هستی؟ ⭐', style: TextStyle(color: _textColor, fontWeight: FontWeight.w900)),
-          content: Text('تا الان $calcCount بار محاسبه انجام دادی! اگه دوست داری به ما انگیزه بدی، یه ۵ ستاره توی بازار بهمون بده!', style: TextStyle(color: _mutedColor)),
-          actions: [
-            TextButton(
-              onPressed: () async {
-                await prefs.setBool('megacalc_rated', true);
-                if (!ctx.mounted) return;
-                Navigator.pop(ctx);
-                final url = Uri.parse('bazaar://details?id=ir.matinmohammadi.megacalc');
-                try {
-                  final launched = await launchUrl(url, mode: LaunchMode.externalApplication);
-                  if (!launched) await launchUrl(Uri.parse('https://cafebazaar.ir/app/ir.matinmohammadi.megacalc'), mode: LaunchMode.externalApplication);
-                } catch (_) {}
-              },
-              child: Text('باشه، ۵ ستاره می‌دم 🌟', style: TextStyle(color: _neonCyan, fontWeight: FontWeight.bold)),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text('بعداً', style: TextStyle(color: _mutedColor)),
-            ),
-          ],
-        ),
-      );
-    }
+    final url = Uri.parse('bazaar://details?id=ir.matinmohammadi.megacalc');
+    try {
+      final launched = await launchUrl(url, mode: LaunchMode.externalApplication);
+      if (!launched) {
+        await launchUrl(Uri.parse('https://cafebazaar.ir/app/ir.matinmohammadi.megacalc'), mode: LaunchMode.externalApplication);
+      }
+    } catch (_) {}
   }
   // ============================
 
@@ -605,8 +573,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   title: Text('امتیاز دادن به برنامه', style: TextStyle(color: _textColor)),
                   onTap: () {
                     Navigator.pop(ctx);
-                    _checkRating();
-                  },
+                              },
                 ),
                 ListTile(
                   leading: Icon(Icons.apps, color: _neonPurple),
