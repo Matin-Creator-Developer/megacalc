@@ -867,9 +867,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 children: [
                   Row(
                     children: [
-                      _topBtn(label: '☰', onTap: _openMenuModal),
+                      Text('MegaCalc 👽', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: _neonCyan)),
                       const SizedBox(width: 8),
-                      Text('👽 MegaCalc', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: _neonCyan)),
+                      _topBtn(label: '☰', onTap: _openMenuModal),
                     ],
                   ),
                   Row(
