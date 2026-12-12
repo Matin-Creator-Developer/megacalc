@@ -607,6 +607,55 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     });
   }
 
+    Future<void> _checkForRating() async {
+    final prefs = await SharedPreferences.getInstance();
+    int calcCount = prefs.getInt('megacalc_calc_count') ?? 0;
+    
+    // اگر قبلاً امتیاز داده، دیگه هیچوقت مزاحم نشو
+    if (prefs.getBool('megacalc_rated') == true) return;
+
+    calcCount++;
+    await prefs.setInt('megacalc_calc_count', calcCount);
+
+    // نقاط عطف: ۵، ۵۰، ۵۰۰، ۵۰۰۰، ۵۰۰۰۰
+    const milestones = [5, 50, 500, 5000, 50000];
+    
+    if (milestones.contains(calcCount)) {
+      if (!mounted) return;
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: _modalBg,
+          title: Text('از ماشین‌حساب راضی هستی؟ ⭐', style: TextStyle(color: _textColor, fontWeight: FontWeight.w900)),
+          content: Text('تا الان $calcCount بار محاسبه انجام دادی! اگه دوست داری به ما انگیزه بدی، یه ۵ ستاره توی بازار بهمون بده!', style: TextStyle(color: _mutedColor)),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await prefs.setBool('megacalc_rated', true);
+                if (!ctx.mounted) return;
+                Navigator.pop(ctx);
+                final url = Uri.parse('bazaar://details?id=ir.matinmohammadi.megacalc');
+                try {
+                  final launched = await launchUrl(url, mode: LaunchMode.externalApplication);
+                  if (!launched) {
+                    await launchUrl(Uri.parse('https://cafebazaar.ir/app/ir.matinmohammadi.megacalc'), mode: LaunchMode.externalApplication);
+                  }
+                } catch (_) {}
+              },
+              child: Text('باشه، ۵ ستاره می‌دم 🌟', style: TextStyle(color: _neonCyan, fontWeight: FontWeight.bold)),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+              },
+              child: Text('بعداً', style: TextStyle(color: _mutedColor)),
+            ),
+          ],
+        ),
+      );
+    }
+  }
+
   void _lockResult() {
     if (_errorMsg == null &&
         _rawExpression.isNotEmpty &&
