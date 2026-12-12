@@ -13,6 +13,7 @@ jobs:
         with: { distribution: 'temurin', java-version: '17' }
       - uses: subosito/flutter-action@v2
         with: { channel: 'stable' }
+      
       - name: Generate Android Scaffolding
         run: |
           cp pubspec.yaml pubspec.yaml.bak
@@ -20,35 +21,42 @@ jobs:
           flutter create . --platforms=android --org ir.matinmohammadi --project-name megacalc
           mv pubspec.yaml.bak pubspec.yaml
           mv lib/main.dart.bak lib/main.dart
-
-      - name: Patch Poolakey Plugin
+          
+      - name: Patch Android Gradle for IAP
         run: |
+          # اضافه کردن مخازن jitpack و myket
+          if [ -f android/build.gradle.kts ]; then
+            sed -i '/mavenCentral()/a\\        maven { url = uri("https://jitpack.io") }\n        maven { url = uri("https://maven.myket.ir") }' android/build.gradle.kts
+          elif [ -f android/build.gradle ]; then
+            sed -i '/mavenCentral()/a\\        maven { url "https://jitpack.io" }\n        maven { url "https://maven.myket.ir" }' android/build.gradle
+          fi
+          
+          # تنظیم minSdkVersion به 21
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/minSdkVersion = flutter.minSdkVersion/minSdkVersion = 21/' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/' android/app/build.gradle
+          fi
+          
+          # پچ کردن پکیج poolakey
           python3 - << 'POOLAKEY_FIX_EOF'
           import glob, os, re
           pub_cache = os.environ.get("PUB_CACHE", os.path.expanduser("~/.pub-cache"))
           for pdir in glob.glob(os.path.join(pub_cache, "hosted", "*", "flutter_poolakey-*")):
               pgradle = os.path.join(pdir, "android", "build.gradle")
               if os.path.exists(pgradle):
-                  with open(pgradle, "r", encoding="utf-8") as f:
-                      pg = f.read()
-                  # اضافه کردن namespace در صورت نبود
+                  with open(pgradle, "r", encoding="utf-8") as f: pg = f.read()
                   if "namespace" not in pg:
                       pg = pg.replace("android {", 'android {\n    namespace "ir.cafebazaar.flutter_poolakey"', 1)
-                  # تبدیل jcenter به mavenCentral
                   pg = re.sub(r"jcenter\s*\(\s*\)", "mavenCentral()", pg)
-                  # تنظیم کامپایل اس دی کی
                   pg = re.sub(r"compileSdkVersion\s+\d+", "compileSdkVersion 34", pg)
-                  with open(pgradle, "w", encoding="utf-8") as f:
-                      f.write(pg)
-              # حذف package از AndroidManifest
+                  with open(pgradle, "w", encoding="utf-8") as f: f.write(pg)
               pmanifest = os.path.join(pdir, "android", "src", "main", "AndroidManifest.xml")
               if os.path.exists(pmanifest):
-                  with open(pmanifest, "r", encoding="utf-8") as f:
-                      pm = f.read()
+                  with open(pmanifest, "r", encoding="utf-8") as f: pm = f.read()
                   pm_new = re.sub(r'\s+package="[^"]+"', "", pm)
                   if pm_new != pm:
-                      with open(pmanifest, "w", encoding="utf-8") as f:
-                          f.write(pm_new)
+                      with open(pmanifest, "w", encoding="utf-8") as f: f.write(pm_new)
           POOLAKEY_FIX_EOF
 
       - name: Build APK
@@ -58,6 +66,7 @@ jobs:
           flutter pub get
           dart run flutter_launcher_icons
           flutter build apk --release --build-name=1.0.1 --build-number=${{ github.run_number }} --dart-define=STORE_FLAVOR=bazaar --dart-define=STORE_RSA_KEY="$STORE_RSA_KEY"
+          
       - name: Sign APK
         env:
           KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -67,5 +76,6 @@ jobs:
           echo "$KEYSTORE_B64" | tr -d ' \n\r\t' | base64 --decode > release.keystore
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
           "$APKSIGNER" sign --ks release.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:$KEYSTORE_PASSWORD" build/app/outputs/flutter-apk/app-release.apk
+          
       - uses: actions/upload-artifact@v5
         with: { name: MegaCalc-Bazaar, path: build/app/outputs/flutter-apk/app-release.apk }
