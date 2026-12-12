@@ -866,15 +866,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  // لوگو در سمت چپ
+                  Text('MegaCalc 👽', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: _neonCyan)),
+                  
+                  // دکمه‌ها در سمت راست (منو اول از همه)
                   Row(
                     children: [
-                      Text('MegaCalc 👽', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: _neonCyan)),
-                      const SizedBox(width: 8),
                       _topBtn(label: '☰', onTap: _openMenuModal),
-                    ],
-                  ),
-                  Row(
-                    children: [
+                      const SizedBox(width: 5),
                       _topBtn(label: '🕒', onTap: _openHistoryModal),
                       const SizedBox(width: 5),
                       _topBtn(label: _isScientific ? '🔢 ساده' : '🔬 علمی', onTap: () => setState(() => _isScientific = !_isScientific), highlight: _isScientific),

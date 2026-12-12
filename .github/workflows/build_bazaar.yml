@@ -68,6 +68,21 @@ jobs:
           GROOVY_EOF
           fi
 
+
+          pip install Pillow
+          python3 - << 'ICON_EOF'
+          import os, shutil
+          from PIL import Image
+          if os.path.exists("icon.png"):
+              img = Image.open("icon.png").convert("RGBA")
+              res_dir = "android/app/src/main/res"
+              shutil.rmtree(os.path.join(res_dir, "mipmap-anydpi-v26"), ignore_errors=True)
+              for folder, px in {"mipmap-mdpi":48, "mipmap-hdpi":72, "mipmap-xhdpi":96, "mipmap-xxhdpi":144, "mipmap-xxxhdpi":192}.items():
+                  p = os.path.join(res_dir, folder)
+                  os.makedirs(p, exist_ok=True)
+                  img.resize((px, px), Image.Resampling.LANCZOS).save(os.path.join(p, "ic_launcher.png"), format="PNG")
+          ICON_EOF
+    
       - name: Inject CafeBazaar Billing Permission & Queries
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
@@ -189,7 +204,7 @@ jobs:
           rm -f megacalc.keystore
 
       - name: Upload CafeBazaar APK Artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: MegaCalc-CafeBazaar-APK
           path: MegaCalc-v1.0.1-CafeBazaar.apk
