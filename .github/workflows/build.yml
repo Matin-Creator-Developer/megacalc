@@ -57,8 +57,9 @@ jobs:
         run: |
           flutter pub get
           dart run flutter_launcher_icons
-          flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk "MegaCalc-v1.0.0.apk"
+          # 👇 نسخه نمایشی 1.0.1 و کد ورژن خودکار 👇
+          flutter build apk --release --build-name=1.0.1 --build-number=${{ github.run_number }}
+          cp build/app/outputs/flutter-apk/app-release.apk "MegaCalc-v1.0.1.apk"
 
       - name: Sign APK with Official Keystore (Secrets)
         env:
@@ -77,19 +78,19 @@ jobs:
             exit 1
           fi
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort -V | tail -n 1)
-          "$APKSIGNER" sign --ks release.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:$KEYSTORE_PASSWORD" "MegaCalc-v1.0.0.apk"
-          "$APKSIGNER" verify --print-certs "MegaCalc-v1.0.0.apk" | grep -E "SHA-1|SHA-256"
+          "$APKSIGNER" sign --ks release.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:$KEYSTORE_PASSWORD" "MegaCalc-v1.0.1.apk"
+          "$APKSIGNER" verify --print-certs "MegaCalc-v1.0.1.apk" | grep -E "SHA-1|SHA-256"
           rm -f release.keystore
 
       - name: Upload Signed APK Artifact
         uses: actions/upload-artifact@v6
         with:
           name: MegaCalc-Signed-APK
-          path: MegaCalc-v1.0.0.apk
+          path: MegaCalc-v1.0.1.apk
 
       - name: Publish GitHub Release
         if: success()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v1.0.0 MegaCalc-v1.0.0.apk --title "👽 ماشین‌حساب فضایی‌ها (MegaCalc v1.0.0)" --notes "Release v1.0.0" || gh release upload v1.0.0 MegaCalc-v1.0.0.apk --clobber
+          gh release create v1.0.1 MegaCalc-v1.0.1.apk --title "👽 ماشین‌حساب فضایی‌ها (MegaCalc v1.0.1)" --notes "Release v1.0.1" || gh release upload v1.0.1 MegaCalc-v1.0.1.apk --clobber
