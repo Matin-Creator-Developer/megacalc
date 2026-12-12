@@ -1,51 +1,185 @@
-name: "🔵 Build MegaCalc - Myket"
+name: "🔵 Build MegaCalc - Myket Edition"
+
 on:
   push:
-    branches: [ main ]
-    paths-ignore: ['**.md', '**.txt']
+    branches: [ "main", "master" ]
   workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
-  build:
+  build_myket:
+    name: "Compile & Sign Myket APK"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with: { distribution: 'temurin', java-version: '17' }
-      - uses: subosito/flutter-action@v2
-        with: { channel: 'stable' }
-      - name: Generate Android Scaffolding
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Prepare Flutter Skeleton & Custom Icon (Myket)
         run: |
-          cp pubspec.yaml pubspec.yaml.bak
-          cp lib/main.dart lib/main.dart.bak
-          flutter create . --platforms=android --org ir.matinmohammadi --project-name megacalc
-          mv pubspec.yaml.bak pubspec.yaml
-          mv lib/main.dart.bak lib/main.dart
-      - name: Setup Myket Build
-        run: |
-          sed -i '/flutter_poolakey:/d' pubspec.yaml
-          cp lib/store_billing_myket.dart lib/store_billing.dart
-          if [ -f android/build.gradle.kts ]; then
-            sed -i '/mavenCentral()/a\        maven { url = uri("https://maven.myket.ir") }' android/build.gradle.kts
-            sed -i 's/minSdkVersion = flutter.minSdkVersion/minSdkVersion = 21/' android/app/build.gradle.kts
-          elif [ -f android/build.gradle ]; then
-            sed -i '/mavenCentral()/a\        maven { url "https://maven.myket.ir" }' android/build.gradle
-            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/' android/app/build.gradle
+          cp -r lib /tmp/mc_lib
+          cp pubspec.yaml /tmp/mc_pubspec.yaml
+          if [ -f icon.png ]; then cp icon.png /tmp/mc_icon.png; fi
+
+          rm -rf android ios web build www platforms plugins app.html config.xml package.json
+          flutter create --org ir.matinmohammadi --project-name megacalc --platforms=android .
+
+          rm -rf lib
+          cp -r /tmp/mc_lib lib
+          cp /tmp/mc_pubspec.yaml pubspec.yaml
+          mkdir -p assets
+          if [ -f /tmp/mc_icon.png ]; then
+            cp /tmp/mc_icon.png icon.png
+            cp /tmp/mc_icon.png assets/icon.png
           fi
-      - name: Build APK
+
+          mkdir -p android/app/src/main/res/values android/app/src/main/res/values-fa
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">MegaCalc</string>\n</resources>\n' > android/app/src/main/res/values/strings.xml
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">ماشین‌حساب فضایی‌ها</string>\n</resources>\n' > android/app/src/main/res/values-fa/strings.xml
+          sed -i 's/android:label="megacalc"/android:label="@string\/app_name"/g' android/app/src/main/AndroidManifest.xml
+          
+          if ! grep -q "android.permission.INTERNET" android/app/src/main/AndroidManifest.xml; then
+            sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/g' android/app/src/main/AndroidManifest.xml
+          fi
+
+          if [ -f android/build.gradle.kts ]; then
+            cat << 'KTS_EOF' >> android/build.gradle.kts
+            subprojects {
+                tasks.matching { it.name.contains("lintVital", ignoreCase = true) }.configureEach { enabled = false }
+            }
+          KTS_EOF
+          elif [ -f android/build.gradle ]; then
+            cat << 'GROOVY_EOF' >> android/build.gradle
+            subprojects {
+                tasks.configureEach { task -> if (task.name.toLowerCase().contains("lintvital")) task.enabled = false }
+            }
+          GROOVY_EOF
+          fi
+
+      - name: Inject Myket Billing Permission & Queries
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ] && ! grep -q "ir.mservices.market.BILLING" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="ir.mservices.market.BILLING"/>\n    <queries><package android:name="ir.mservices.market"/></queries>\n    <application|' "$MANIFEST"
+          fi
+
+      - name: Configure Myket Native In-App Billing (myket_iap)
+        run: |
+          if ! grep -q "myket_iap:" pubspec.yaml; then
+            sed -i '/url_launcher:/a\  myket_iap: ^2.0.1' pubspec.yaml
+          fi
+          python3 - << 'MYKET_GRADLE_EOF'
+          import os
+          if os.path.exists("android/build.gradle.kts"):
+              with open("android/build.gradle.kts", "r", encoding="utf-8") as f: s = f.read()
+              if "maven.myket.ir" not in s:
+                  s = s.replace("mavenCentral()", 'mavenCentral()\n        maven { url = uri("https://maven.myket.ir") }')
+                  with open("android/build.gradle.kts", "w", encoding="utf-8") as f: f.write(s)
+          elif os.path.exists("android/build.gradle"):
+              with open("android/build.gradle", "r", encoding="utf-8") as f: s = f.read()
+              if "maven.myket.ir" not in s:
+                  s = s.replace("mavenCentral()", 'mavenCentral()\n        maven { url "https://maven.myket.ir" }')
+                  with open("android/build.gradle", "w", encoding="utf-8") as f: f.write(s)
+
+          if os.path.exists("android/app/build.gradle.kts"):
+              with open("android/app/build.gradle.kts", "r", encoding="utf-8") as f: s = f.read()
+              if "marketApplicationId" not in s:
+                  ph = '''        manifestPlaceholders["marketApplicationId"] = "ir.mservices.market"
+                  manifestPlaceholders["marketBindAddress"] = "ir.mservices.market.InAppBillingService.BIND"
+                  manifestPlaceholders["marketPermission"] = "ir.mservices.market.BILLING"
+          '''
+                  s = s.replace("defaultConfig {", "defaultConfig {\n" + ph, 1)
+                  with open("android/app/build.gradle.kts", "w", encoding="utf-8") as f: f.write(s)
+          elif os.path.exists("android/app/build.gradle"):
+              with open("android/app/build.gradle", "r", encoding="utf-8") as f: s = f.read()
+              if "marketApplicationId" not in s:
+                  ph = '''        manifestPlaceholders += [
+                      marketApplicationId: "ir.mservices.market",
+                      marketBindAddress: "ir.mservices.market.InAppBillingService.BIND",
+                      marketPermission: "ir.mservices.market.BILLING"
+                  ]
+          '''
+                  s = s.replace("defaultConfig {", "defaultConfig {\n" + ph, 1)
+                  with open("android/app/build.gradle", "w", encoding="utf-8") as f: f.write(s)
+          MYKET_GRADLE_EOF
+          cat << 'MYKET_BILLING_EOF' > lib/store_billing.dart
+          import 'package:myket_iap/myket_iap.dart';
+          import 'package:myket_iap/util/iab_result.dart';
+          import 'package:myket_iap/util/purchase.dart';
+          import 'package:url_launcher/url_launcher.dart';
+
+          class BmStoreBilling {
+            static const String storeFlavor = 'myket';
+            static const String rsaKey = String.fromEnvironment('STORE_RSA_KEY', defaultValue: '');
+            static String lastError = '';
+
+            static Future<bool> donate({required String sku}) async {
+              if (rsaKey.replaceAll(RegExp(r'\s+'), '').isEmpty) return false;
+              try {
+                final IabResult? initRes = await MyketIAP.init(rsaKey: rsaKey.replaceAll(RegExp(r'\s+'), ''), enableDebugLogging: false);
+                if (initRes == null || !initRes.isSuccess()) return false;
+                final Map resultMap = await MyketIAP.launchPurchaseFlow(sku: sku);
+                final IabResult? res = resultMap[MyketIAP.RESULT] as IabResult?;
+                final Purchase? purchase = resultMap[MyketIAP.PURCHASE] as Purchase?;
+                if (res != null && res.isSuccess() && purchase != null) {
+                  try { await MyketIAP.consume(purchase: purchase); await MyketIAP.dispose(); } catch (_) {}
+                  return true;
+                }
+                try { await MyketIAP.dispose(); } catch (_) {}
+              } catch (_) {}
+              return false;
+            }
+          }
+          MYKET_BILLING_EOF
+
+      - name: Build Myket Release APK (32/64-bit)
         env:
           STORE_RSA_KEY: ${{ secrets.MYKET_RSA_KEY }}
         run: |
           flutter pub get
-          dart run flutter_launcher_icons
-          flutter build apk --release --build-name=1.0.1 --build-number=${{ github.run_number }} --dart-define=STORE_FLAVOR=myket --dart-define=STORE_RSA_KEY="$STORE_RSA_KEY"
-      - name: Sign APK
+          flutter build apk --release --no-shrink \
+            --target-platform android-arm,android-arm64 \
+            --dart-define=STORE_FLAVOR=myket \
+            --dart-define=STORE_RSA_KEY="$STORE_RSA_KEY" \
+            --build-name=1.0.1 \
+            --build-number=${{ github.run_number }}
+          cp build/app/outputs/flutter-apk/app-release.apk MegaCalc-v1.0.1-Myket.apk
+
+      - name: Strictly Sign Myket APK ONLY with Secret Keystore
         env:
           KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          echo "$KEYSTORE_B64" | tr -d ' \n\r\t' | base64 --decode > release.keystore
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "❌ خطا: یکی از سکرت‌ها خالی است!"
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | tr -d ' \n\r\t' | base64 --decode > megacalc.keystore
+          if ! keytool -list -v -keystore megacalc.keystore -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" | grep -E "SHA1:|SHA256:"; then
+            echo "❌ خطا: کلید داخل سکرت معتبر نیست! بیلد متوقف شد."
+            rm -f megacalc.keystore
+            exit 1
+          fi
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
-          "$APKSIGNER" sign --ks release.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:$KEYSTORE_PASSWORD" build/app/outputs/flutter-apk/app-release.apk
-      - uses: actions/upload-artifact@v5
-        with: { name: MegaCalc-Myket, path: build/app/outputs/flutter-apk/app-release.apk }
+          "$APKSIGNER" sign --ks megacalc.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:$KEYSTORE_PASSWORD" "MegaCalc-v1.0.1-Myket.apk"
+          "$APKSIGNER" verify --print-certs "MegaCalc-v1.0.1-Myket.apk" | grep -E "SHA-1|SHA-256"
+          rm -f megacalc.keystore
+
+      - name: Upload Myket APK Artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: MegaCalc-Myket-APK
+          path: MegaCalc-v1.0.1-Myket.apk

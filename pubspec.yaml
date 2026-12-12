@@ -11,8 +11,6 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.3.2
-  flutter_poolakey: ^2.2.0+1.0.0
-  myket_iap: ^2.0.1
   url_launcher: ^6.3.0
   flutter_launcher_icons: ^0.13.1
 
