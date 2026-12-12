@@ -13,7 +13,6 @@ jobs:
         with: { distribution: 'temurin', java-version: '17' }
       - uses: subosito/flutter-action@v2
         with: { channel: 'stable' }
-      
       - name: Generate Android Scaffolding
         run: |
           cp pubspec.yaml pubspec.yaml.bak
@@ -21,24 +20,17 @@ jobs:
           flutter create . --platforms=android --org ir.matinmohammadi --project-name megacalc
           mv pubspec.yaml.bak pubspec.yaml
           mv lib/main.dart.bak lib/main.dart
-
-
-      - name: Setup Gradle for iran_iap
+      - name: Setup Bazaar Build
         run: |
-          # اضافه کردن مخازن jitpack و myket
+          sed -i '/myket_iap:/d' pubspec.yaml
+          cp lib/store_billing_bazaar.dart lib/store_billing.dart
           if [ -f android/build.gradle.kts ]; then
-            sed -i '/mavenCentral()/a\        maven { url = uri("https://jitpack.io") }\n        maven { url = uri("https://maven.myket.ir") }' android/build.gradle.kts
+            sed -i '/mavenCentral()/a\        maven { url = uri("https://jitpack.io") }' android/build.gradle.kts
+            sed -i 's/minSdkVersion = flutter.minSdkVersion/minSdkVersion = 21/' android/app/build.gradle.kts
           elif [ -f android/build.gradle ]; then
-            sed -i '/mavenCentral()/a\        maven { url "https://jitpack.io" }\n        maven { url "https://maven.myket.ir" }' android/build.gradle
+            sed -i '/mavenCentral()/a\        maven { url "https://jitpack.io" }' android/build.gradle
+            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/' android/app/build.gradle
           fi
-          
-          # تنظیم minSdkVersion به 24
-          if [ -f android/app/build.gradle.kts ]; then
-            sed -i 's/minSdkVersion = flutter.minSdkVersion/minSdkVersion = 24/' android/app/build.gradle.kts
-          elif [ -f android/app/build.gradle ]; then
-            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle
-          fi
-
       - name: Build APK
         env:
           STORE_RSA_KEY: ${{ secrets.BAZAR_RSA_KEY }}
@@ -46,7 +38,6 @@ jobs:
           flutter pub get
           dart run flutter_launcher_icons
           flutter build apk --release --build-name=1.0.1 --build-number=${{ github.run_number }} --dart-define=STORE_FLAVOR=bazaar --dart-define=STORE_RSA_KEY="$STORE_RSA_KEY"
-          
       - name: Sign APK
         env:
           KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -56,6 +47,5 @@ jobs:
           echo "$KEYSTORE_B64" | tr -d ' \n\r\t' | base64 --decode > release.keystore
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
           "$APKSIGNER" sign --ks release.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:$KEYSTORE_PASSWORD" build/app/outputs/flutter-apk/app-release.apk
-          
       - uses: actions/upload-artifact@v5
         with: { name: MegaCalc-Bazaar, path: build/app/outputs/flutter-apk/app-release.apk }

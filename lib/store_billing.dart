@@ -1,42 +1,34 @@
-import 'package:iran_iap/iran_iap.dart';
+import 'dart:async';
+import 'package:flutter_poolakey/flutter_poolakey.dart';
 
 class BmStoreBilling {
-  static const String storeFlavor = String.fromEnvironment('STORE_FLAVOR', defaultValue: 'bazaar');
+  static const String storeFlavor = 'bazaar';
   static const String rsaKey = String.fromEnvironment('STORE_RSA_KEY', defaultValue: '');
   static String lastError = '';
-  static bool _initialized = false;
-
-  static Future<bool> _init() async {
-    if (_initialized) return true;
-    try {
-      final provider = storeFlavor == 'bazaar' ? IapProvider.bazaar : IapProvider.myket;
-      await IranIap.instance.init(
-        provider: provider,
-        rsaKey: rsaKey.replaceAll(RegExp(r'\s+'), ''),
-      );
-      _initialized = true;
-      return true;
-    } catch (e) {
-      lastError = 'خطا در اتصال به فروشگاه: \$e';
-      return false;
-    }
-  }
+  static bool _connected = false;
 
   static Future<bool> donate({required String sku}) async {
     lastError = '';
-    if (!await _init()) return false;
-
+    final cleanKey = rsaKey.replaceAll(RegExp(r'\s+'), '');
+    if (cleanKey.isEmpty) { lastError = 'کلید RSA خالی است!'; return false; }
     try {
-      final result = await IranIap.instance.purchase(sku: sku);
-      if (result.success) {
-        return true;
-      } else {
-        lastError = result.errorMessage ?? 'پرداخت ناموفق بود.';
-        return false;
+      if (!_connected) {
+        final completer = Completer<bool>();
+        await FlutterPoolakey.connect(
+          cleanKey,
+          onSucceed: () { _connected = true; if (!completer.isCompleted) completer.complete(true); },
+          onFailed: () { _connected = false; if (!completer.isCompleted) completer.complete(false); },
+          onDisconnected: () { _connected = false; },
+        );
+        final ok = await completer.future.timeout(const Duration(seconds: 10), onTimeout: () => false);
+        if (!ok) { lastError = 'اتصال به بازار برقرار نشد.'; return false; }
       }
-    } catch (e) {
-      lastError = 'خطای پرداخت: \$e';
-      return false;
-    }
+      final purchaseInfo = await FlutterPoolakey.purchase(sku);
+      if (purchaseInfo.purchaseToken.isNotEmpty) {
+        try { await FlutterPoolakey.consume(purchaseInfo.purchaseToken); } catch (_) {}
+        return true;
+      }
+    } catch (e) { _connected = false; lastError = 'خطای بازار: $e'; }
+    return false;
   }
 }
