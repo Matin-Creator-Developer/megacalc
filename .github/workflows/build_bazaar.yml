@@ -20,6 +20,37 @@ jobs:
           flutter create . --platforms=android --org ir.matinmohammadi --project-name megacalc
           mv pubspec.yaml.bak pubspec.yaml
           mv lib/main.dart.bak lib/main.dart
+
+      - name: Patch Poolakey Plugin
+        run: |
+          python3 - << 'POOLAKEY_FIX_EOF'
+          import glob, os, re
+          pub_cache = os.environ.get("PUB_CACHE", os.path.expanduser("~/.pub-cache"))
+          for pdir in glob.glob(os.path.join(pub_cache, "hosted", "*", "flutter_poolakey-*")):
+              pgradle = os.path.join(pdir, "android", "build.gradle")
+              if os.path.exists(pgradle):
+                  with open(pgradle, "r", encoding="utf-8") as f:
+                      pg = f.read()
+                  # اضافه کردن namespace در صورت نبود
+                  if "namespace" not in pg:
+                      pg = pg.replace("android {", 'android {\n    namespace "ir.cafebazaar.flutter_poolakey"', 1)
+                  # تبدیل jcenter به mavenCentral
+                  pg = re.sub(r"jcenter\s*\(\s*\)", "mavenCentral()", pg)
+                  # تنظیم کامپایل اس دی کی
+                  pg = re.sub(r"compileSdkVersion\s+\d+", "compileSdkVersion 34", pg)
+                  with open(pgradle, "w", encoding="utf-8") as f:
+                      f.write(pg)
+              # حذف package از AndroidManifest
+              pmanifest = os.path.join(pdir, "android", "src", "main", "AndroidManifest.xml")
+              if os.path.exists(pmanifest):
+                  with open(pmanifest, "r", encoding="utf-8") as f:
+                      pm = f.read()
+                  pm_new = re.sub(r'\s+package="[^"]+"', "", pm)
+                  if pm_new != pm:
+                      with open(pmanifest, "w", encoding="utf-8") as f:
+                          f.write(pm_new)
+          POOLAKEY_FIX_EOF
+
       - name: Build APK
         env:
           STORE_RSA_KEY: ${{ secrets.BAZAR_RSA_KEY }}
