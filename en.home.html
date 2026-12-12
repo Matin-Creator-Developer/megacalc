@@ -101,7 +101,7 @@
   <div class="modal" id="menuModal" style="display: none;">
     <div class="modal-header"><div class="modal-title">☰ MegaCalc Menu</div><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="menu-list">
-      <div class="menu-item" onclick="openRating()"><span class="icon">⭐</span> Rate this app</div>
+      
       <div class="menu-item" onclick="openMoreApps()"><span class="icon">🚀</span> More Apps</div>
       <div class="menu-item" onclick="openDonate()"><span class="icon">❤️</span> Donate</div>
     </div>
@@ -148,7 +148,7 @@
     function openMenu() { openModal('menuModal'); }
     function openMoreApps() { openModal('moreAppsModal'); }
     function openDonate() { openModal('donateModal'); }
-    function openRating() { window.open('https://cafebazaar.ir/app/ir.matinmohammadi.megacalc', '_blank'); closeModal(); }
+    
     function renderHistory() { let list = document.getElementById('historyList'); if (history.length === 0) { list.innerHTML = '<div style="color:var(--muted); text-align:center; padding:20px 0;">No calculations saved yet!</div>'; return; } list.innerHTML = history.map(item => `<div class="history-item" onclick="useHistory('${item.res.replace(/'/g, "\\'")}')"><div class="history-item-text"><div class="history-item-expr">${formatExpr(item.expr)}</div><div class="history-item-res">= ${formatNumber(item.res)}</div></div></div>`).join(''); }
     function clearHistory() { history = []; localStorage.setItem('megacalc_history', JSON.stringify(history)); renderHistory(); }
     function useHistory(res) { rawExpr = res; recalculate(); closeModal(); }
