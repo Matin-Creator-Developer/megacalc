@@ -635,30 +635,43 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 const SizedBox(height: 8),
                 Text('سایر برنامه‌های کاربردی ما رو هم امتحان کن:', style: TextStyle(fontSize: 13, color: _mutedColor, height: 1.65)),
                 const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF059669), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 13), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-                    onPressed: () => _openStore('bazaar', 'ir.matinmohammadi.bodymod'),
-                    icon: const Icon(Icons.download),
-                    label: const Text('دانلود بادی‌مود از بازار', style: TextStyle(fontWeight: FontWeight.w900)),
-                  ),
-                ),
+                
+                _buildStoreBtn(ctx, 'بادی‌مود در کافه‌بازار', 'ir.matinmohammadi.bodymod', 'bazaar', 'assets/bazar.png'),
                 const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2563EB), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 13), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-                    onPressed: () => _openStore('bazaar', 'ir.matinmohammadi.puzzle'),
-                    icon: const Icon(Icons.download),
-                    label: const Text('دانلود پازل هوشمند از بازار', style: TextStyle(fontWeight: FontWeight.w900)),
-                  ),
-                ),
+                _buildStoreBtn(ctx, 'بادی‌مود در مایکت', 'ir.matinmohammadi.bodymod', 'myket', 'assets/myket.png'),
+                const SizedBox(height: 10),
+                _buildStoreBtn(ctx, 'پازل هوشمند در کافه‌بازار', 'ir.matinmohammadi.puzzle', 'bazaar', 'assets/bazar.png'),
+                const SizedBox(height: 10),
+                _buildStoreBtn(ctx, 'پازل هوشمند در مایکت', 'ir.matinmohammadi.puzzle', 'myket', 'assets/myket.png'),
+                
                 const SizedBox(height: 8),
                 TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text('بستن پنجره ✕', style: TextStyle(color: _mutedColor, fontWeight: FontWeight.w800))),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStoreBtn(BuildContext ctx, String title, String pkg, String store, String iconPath) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+        onPressed: () => _openStore(store, pkg),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(iconPath, width: 24, height: 24, errorBuilder: (c, e, s) => const Icon(Icons.download)),
+            const SizedBox(width: 10),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+          ],
         ),
       ),
     );

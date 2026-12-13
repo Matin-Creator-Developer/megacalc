@@ -21,3 +21,9 @@ flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/bazar.png
+    - assets/myket.png
