@@ -882,12 +882,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // لوگو در سمت چپ
+                    // ۱. لوگو در سمت چپ
                     Text('MegaCalc 👽', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: _neonCyan)),
                     
-                    // دکمه‌ها در سمت راست
+                    // ۲. دکمه‌ها در سمت راست
                     Row(
-                      textDirection: TextDirection.ltr,
+                      textDirection: TextDirection.rtl,
                       children: [
                         _topBtn(label: '☰', onTap: _openMenuModal),
                         const SizedBox(width: 5),
@@ -899,6 +899,27 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       ],
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(color: _screenBg, borderRadius: BorderRadius.circular(20), border: Border.all(color: _screenBorder, width: 1.5)),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Flexible(child: SingleChildScrollView(reverse: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Directionality(textDirection: TextDirection.ltr, child: Text(_formatExpression(_rawExpression), textAlign: TextAlign.right, style: TextStyle(fontSize: 18, color: _mutedColor, height: 1.4))),
+                        const SizedBox(height: 6),
+                        Directionality(textDirection: TextDirection.ltr, child: Text(_displayResult, textAlign: TextAlign.right, style: TextStyle(fontSize: resFontSize, fontWeight: FontWeight.w900, color: _errorMsg != null ? const Color(0xFFEF4444) : _neonCyan, height: 1.3))),
+                      ]))),
+                      Divider(color: _mutedColor.withOpacity(0.28), height: 14),
+                      ConstrainedBox(constraints: BoxConstraints(maxHeight: _isScientific ? 95 : 130), child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), decoration: BoxDecoration(color: _wordsBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: _wordsBorder)), child: SingleChildScrollView(child: _buildWordsBreakdown()))),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
