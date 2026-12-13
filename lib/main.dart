@@ -863,7 +863,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           padding: const EdgeInsets.all(10),
           child: Column(
             children: [
-              Row(
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // لوگو در سمت چپ
@@ -885,6 +887,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       _topBtn(label: _isLight ? '🌙' : '☀️', onTap: _toggleTheme),
                     ],
                   ),
+              ),
                 ],
               ),
               const SizedBox(height: 8),
