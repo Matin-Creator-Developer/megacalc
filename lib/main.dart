@@ -496,21 +496,34 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
+                              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('🕒 تاریخچه محاسبات', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _neonCyan)),
-                    if (_history.isNotEmpty)
-                      TextButton(
-                        onPressed: () {
-                          setState(() => _history.clear());
-                          _saveHistory();
-                          Navigator.pop(ctx);
-                        },
-                        child: const Text('پاکسازی', style: TextStyle(color: Color(0xFFEF4444))),
-                      ),
+                    // لوگو در سمت چپ
+                    Text('MegaCalc 👽', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: _neonCyan)),
+                    
+                    // دکمه‌ها در سمت راست
+                    Row(
+                      textDirection: TextDirection.ltr,
+                      children: [
+                        _topBtn(label: '☰', onTap: _openMenuModal),
+                        const SizedBox(width: 5),
+                        _topBtn(label: '🕒', onTap: _openHistoryModal),
+                        const SizedBox(width: 5),
+                        _topBtn(label: _isScientific ? '🔢 ساده' : '🔬 علمی', onTap: () => setState(() => _isScientific = !_isScientific), highlight: _isScientific),
+                        const SizedBox(width: 5),
+                        _topBtn(label: '📋', onTap: _copyExactResult),
+                        const SizedBox(width: 5),
+                        _topBtn(label: '📥', onTap: _pasteFromClipboard),
+                        const SizedBox(width: 5),
+                        _topBtn(label: _isLight ? '🌙' : '☀️', onTap: _toggleTheme),
+                      ],
+                    ),
                   ],
                 ),
+              ),
                 const SizedBox(height: 8),
                 if (_history.isEmpty)
                   Padding(
