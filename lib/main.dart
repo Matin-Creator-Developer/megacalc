@@ -226,7 +226,7 @@ class _ExprParser {
     const extraPrecision = 10;
     final scaleDiff = (b.scale - a.scale) + extraPrecision;
     var num = a.val, den = b.val;
-    if (scaleDiff >= 0) { num = num * BigInt.from(10).pow(scaleDiff); } 
+    if (scaleDiff >= 0) { num = num * BigInt.from(10).pow(scaleDiff); }
     else { den = den * BigInt.from(10).pow(-scaleDiff); }
     return _normalize(_BigDecimal(num ~/ den, extraPrecision));
   }
@@ -452,7 +452,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     }
   }
 
-  // ====== سیستم امتیازدهی ======
   Future<void> _checkRating() async {
     final url = Uri.parse('bazaar://details?id=ir.matinmohammadi.megacalc');
     try {
@@ -462,7 +461,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       }
     } catch (_) {}
   }
-  // ============================
 
   Future<void> _copyExactResult() async {
     final formatted = _formatNumberString(_lastCleanResult);
@@ -496,34 +494,21 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // لوگو در سمت چپ
-                    Text('MegaCalc 👽', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: _neonCyan)),
-                    
-                    // دکمه‌ها در سمت راست
-                    Row(
-                      textDirection: TextDirection.ltr,
-                      children: [
-                        _topBtn(label: '☰', onTap: _openMenuModal),
-                        const SizedBox(width: 5),
-                        _topBtn(label: '🕒', onTap: _openHistoryModal),
-                        const SizedBox(width: 5),
-                        _topBtn(label: _isScientific ? '🔢 ساده' : '🔬 علمی', onTap: () => setState(() => _isScientific = !_isScientific), highlight: _isScientific),
-                        const SizedBox(width: 5),
-                        _topBtn(label: '📋', onTap: _copyExactResult),
-                        const SizedBox(width: 5),
-                        _topBtn(label: '📥', onTap: _pasteFromClipboard),
-                        const SizedBox(width: 5),
-                        _topBtn(label: _isLight ? '🌙' : '☀️', onTap: _toggleTheme),
-                      ],
-                    ),
+                    Text('🕒 تاریخچه محاسبات', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _neonCyan)),
+                    if (_history.isNotEmpty)
+                      TextButton(
+                        onPressed: () {
+                          setState(() => _history.clear());
+                          _saveHistory();
+                          Navigator.pop(ctx);
+                        },
+                        child: const Text('پاکسازی', style: TextStyle(color: Color(0xFFEF4444))),
+                      ),
                   ],
                 ),
-              ),
                 const SizedBox(height: 8),
                 if (_history.isEmpty)
                   Padding(
@@ -565,7 +550,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
 
-  // ====== منوی اصلی ======
   void _openMenuModal() {
     showModalBottomSheet(
       context: context,
@@ -587,7 +571,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   title: Text('امتیاز دادن به برنامه', style: TextStyle(color: _textColor)),
                   onTap: () {
                     Navigator.pop(ctx);
-                              },
+                    _checkRating();
+                  },
                 ),
                 ListTile(
                   leading: Icon(Icons.apps, color: _neonPurple),
@@ -663,7 +648,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     );
   }
 
-    void _openDonationModal() {
+  void _openDonationModal() {
     showDialog(
       context: context,
       builder: (ctx) => Directionality(
@@ -710,9 +695,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       width: double.infinity,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: color, 
+          backgroundColor: color,
           foregroundColor: color == const Color(0xFFFBBF24) || color == const Color(0xFF00F5D4) ? Colors.black : Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 12), 
+          padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))
         ),
         onPressed: () => _processDonation(ctx, sku),
@@ -879,29 +864,30 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               Directionality(
                 textDirection: TextDirection.ltr,
                 child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // لوگو در سمت چپ
-                  Text('MegaCalc 👽', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: _neonCyan)),
-                  
-                  // دکمه‌ها در سمت راست (منو اول از همه)
-                  Row(
-                    children: [
-                      _topBtn(label: '☰', onTap: _openMenuModal),
-                      const SizedBox(width: 5),
-                      _topBtn(label: '🕒', onTap: _openHistoryModal),
-                      const SizedBox(width: 5),
-                      _topBtn(label: _isScientific ? '🔢 ساده' : '🔬 علمی', onTap: () => setState(() => _isScientific = !_isScientific), highlight: _isScientific),
-                      const SizedBox(width: 5),
-                      _topBtn(label: '📋', onTap: _copyExactResult),
-                      const SizedBox(width: 5),
-                      _topBtn(label: '📥', onTap: _pasteFromClipboard),
-                      const SizedBox(width: 5),
-                      _topBtn(label: _isLight ? '🌙' : '☀️', onTap: _toggleTheme),
-                    ],
-                  ),
-              ),
-                ],
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // لوگو در سمت چپ
+                    Text('MegaCalc 👽', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: _neonCyan)),
+                    
+                    // دکمه‌ها در سمت راست
+                    Row(
+                      textDirection: TextDirection.ltr,
+                      children: [
+                        _topBtn(label: '☰', onTap: _openMenuModal),
+                        const SizedBox(width: 5),
+                        _topBtn(label: '🕒', onTap: _openHistoryModal),
+                        const SizedBox(width: 5),
+                        _topBtn(label: _isScientific ? '🔢 ساده' : '🔬 علمی', onTap: () => setState(() => _isScientific = !_isScientific), highlight: _isScientific),
+                        const SizedBox(width: 5),
+                        _topBtn(label: '📋', onTap: _copyExactResult),
+                        const SizedBox(width: 5),
+                        _topBtn(label: '📥', onTap: _pasteFromClipboard),
+                        const SizedBox(width: 5),
+                        _topBtn(label: _isLight ? '🌙' : '☀️', onTap: _toggleTheme),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 8),
               Expanded(
