@@ -163,6 +163,7 @@ jobs:
         env:
           STORE_RSA_KEY: ${{ secrets.MYKET_RSA_KEY }}
         run: |
+          flutter clean
           flutter pub get
           flutter build apk --release --no-shrink \
             --target-platform android-arm,android-arm64 \

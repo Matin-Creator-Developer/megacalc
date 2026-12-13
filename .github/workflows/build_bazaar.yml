@@ -137,6 +137,7 @@ jobs:
         env:
           STORE_RSA_KEY: ${{ secrets.BAZAR_RSA_KEY }}
         run: |
+          flutter clean
           flutter pub get
           python3 - << 'POOLAKEY_FIX_EOF'
           import glob, os, re
