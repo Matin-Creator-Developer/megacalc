@@ -567,6 +567,22 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 Text('منوی مگاکلک', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _neonCyan)),
                 const SizedBox(height: 16),
                 ListTile(
+                  leading: const Icon(Icons.history, color: Colors.blueAccent),
+                  title: Text('تاریخچه محاسبات', style: TextStyle(color: _textColor)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _openHistoryModal();
+                  },
+                ),
+                ListTile(
+                  leading: Icon(_isLight ? Icons.dark_mode : Icons.light_mode, color: _neonOrange),
+                  title: Text(_isLight ? 'حالت تاریک' : 'حالت روشن', style: TextStyle(color: _textColor)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _toggleTheme();
+                  },
+                ),
+                ListTile(
                   leading: const Icon(Icons.star, color: Colors.amber),
                   title: Text('امتیاز دادن به برنامه', style: TextStyle(color: _textColor)),
                   onTap: () {
@@ -875,39 +891,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       children: [
                         _topBtn(label: '☰', onTap: _openMenuModal),
                         const SizedBox(width: 5),
-                        _topBtn(label: '🕒', onTap: _openHistoryModal),
-                        const SizedBox(width: 5),
-                        _topBtn(label: _isScientific ? '🔢 ساده' : '🔬 علمی', onTap: () => setState(() => _isScientific = !_isScientific), highlight: _isScientific),
+                        _topBtn(label: _isScientific ? '🔢' : '🔬', onTap: () => setState(() => _isScientific = !_isScientific), highlight: _isScientific),
                         const SizedBox(width: 5),
                         _topBtn(label: '📋', onTap: _copyExactResult),
                         const SizedBox(width: 5),
                         _topBtn(label: '📥', onTap: _pasteFromClipboard),
-                        const SizedBox(width: 5),
-                        _topBtn(label: _isLight ? '🌙' : '☀️', onTap: _toggleTheme),
                       ],
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(color: _screenBg, borderRadius: BorderRadius.circular(20), border: Border.all(color: _screenBorder, width: 1.5)),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Flexible(child: SingleChildScrollView(reverse: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        Directionality(textDirection: TextDirection.ltr, child: Text(_formatExpression(_rawExpression), textAlign: TextAlign.right, style: TextStyle(fontSize: 18, color: _mutedColor, height: 1.4))),
-                        const SizedBox(height: 6),
-                        Directionality(textDirection: TextDirection.ltr, child: Text(_displayResult, textAlign: TextAlign.right, style: TextStyle(fontSize: resFontSize, fontWeight: FontWeight.w900, color: _errorMsg != null ? const Color(0xFFEF4444) : _neonCyan, height: 1.3))),
-                      ]))),
-                      Divider(color: _mutedColor.withOpacity(0.28), height: 14),
-                      ConstrainedBox(constraints: BoxConstraints(maxHeight: _isScientific ? 95 : 130), child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), decoration: BoxDecoration(color: _wordsBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: _wordsBorder)), child: SingleChildScrollView(child: _buildWordsBreakdown()))),
-                    ],
-                  ),
                 ),
               ),
               const SizedBox(height: 10),
