@@ -110,7 +110,10 @@
       <div class="menu-item" onclick="openMoreApps()"><span class="icon">🚀</span> برنامه‌های بیشتر ما</div>
       <div class="menu-item" onclick="openDonate()"><span class="icon">❤️</span> حمایت مالی</div>
     </div>
-  </div>
+  
+      <div class="menu-item" onclick="openDownloadModal()"><span class="icon">📥</span> دانلود اپلیکیشن (آفلاین)</div>
+      <div class="menu-item" onclick="openMoreAppsModal()"><span class="icon">🚀</span> برنامه‌های بیشتر ما</div>
+    </div>
   <div class="modal" id="moreAppsModal" style="display: none;">
     <div class="modal-header"><div class="modal-title">🚀 برنامه‌های بیشتر ما</div><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="more-apps-list">
@@ -158,6 +161,18 @@
     function clearHistory() { history = []; localStorage.setItem('megacalc_history', JSON.stringify(history)); renderHistory(); }
     function useHistory(res) { rawExpr = res; recalculate(); closeModal(); }
     recalculate();
-  </script>
+  
+    function openDownloadModal() { closeModal(); openModal('downloadModal'); }
+    function openMoreAppsModal() { closeModal(); openModal('moreAppsModal'); }
+</script>
+
+  <div class="modal" id="downloadModal" style="display: none;">
+    <div class="modal-header"><div class="modal-title">📥 دانلود نسخه اندروید</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div style="text-align:center; padding: 10px;">
+      <p style="color: var(--muted); font-size: 12px; margin-bottom: 14px;">برای استفاده آفلاین و بدون اینترنت، اپلیکیشن را از یکی از فروشگاه‌های زیر نصب کنید:</p>
+      <a href="https://cafebazaar.ir/app/ir.matinmohammadi.megacalc" class="app-link-btn bm" target="_blank" style="margin-bottom: 8px;">🛒 دانلود از کافه‌بازار</a>
+      <a href="https://myket.ir/app/ir.matinmohammadi.megacalc" class="app-link-btn pz" target="_blank">🛒 دانلود از مایکت</a>
+    </div>
+  </div>
 </body>
 </html>

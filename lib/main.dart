@@ -567,7 +567,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 Text('منوی مگاکلک', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _neonCyan)),
                 const SizedBox(height: 16),
                 ListTile(
-                  leading: const Icon(Icons.history, color: Colors.blueAccent),
+                  leading: Text('🕒', style: TextStyle(fontSize: 18)), // blueAccent),
                   title: Text('تاریخچه محاسبات', style: TextStyle(color: _textColor)),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -583,7 +583,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.star, color: Colors.amber),
+                  leading: Text('⭐', style: TextStyle(fontSize: 18)), // amber),
                   title: Text('امتیاز دادن به برنامه', style: TextStyle(color: _textColor)),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -591,7 +591,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   },
                 ),
                 ListTile(
-                  leading: Icon(Icons.apps, color: _neonPurple),
+                  leading: Text('🚀', style: TextStyle(fontSize: 18)),
                   title: Text('برنامه‌های بیشتر ما', style: TextStyle(color: _textColor)),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -599,7 +599,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.favorite, color: Colors.redAccent),
+                  leading: Text('❤️', style: TextStyle(fontSize: 18)), // redAccent),
                   title: Text('حمایت مالی', style: TextStyle(color: _textColor)),
                   onTap: () {
                     Navigator.pop(ctx);

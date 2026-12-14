@@ -105,7 +105,10 @@
       <div class="menu-item" onclick="openMoreApps()"><span class="icon">🚀</span> More Apps</div>
       <div class="menu-item" onclick="openDonate()"><span class="icon">❤️</span> Donate</div>
     </div>
-  </div>
+  
+      <div class="menu-item" onclick="openDownloadModal()"><span class="icon">📥</span> Download App (Offline)</div>
+      <div class="menu-item" onclick="openMoreAppsModal()"><span class="icon">🚀</span> More Apps</div>
+    </div>
   <div class="modal" id="moreAppsModal" style="display: none;">
     <div class="modal-header"><div class="modal-title">🚀 More Apps</div><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="more-apps-list">
@@ -153,6 +156,18 @@
     function clearHistory() { history = []; localStorage.setItem('megacalc_history', JSON.stringify(history)); renderHistory(); }
     function useHistory(res) { rawExpr = res; recalculate(); closeModal(); }
     recalculate();
-  </script>
+  
+    function openDownloadModal() { closeModal(); openModal('downloadModal'); }
+    function openMoreAppsModal() { closeModal(); openModal('moreAppsModal'); }
+</script>
+
+  <div class="modal" id="downloadModal" style="display: none;">
+    <div class="modal-header"><div class="modal-title">📥 Download Android App</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div style="text-align:center; padding: 10px;">
+      <p style="color: var(--muted); font-size: 12px; margin-bottom: 14px;">For offline usage, install the app from one of these stores:</p>
+      <a href="https://cafebazaar.ir/app/ir.matinmohammadi.megacalc" class="app-link-btn bm" target="_blank" style="margin-bottom: 8px;">🛒 Download from CafeBazaar</a>
+      <a href="https://myket.ir/app/ir.matinmohammadi.megacalc" class="app-link-btn pz" target="_blank">🛒 Download from Myket</a>
+    </div>
+  </div>
 </body>
 </html>
