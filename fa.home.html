@@ -75,7 +75,7 @@
       <div style="display: flex; gap: 5px;">
         <button class="top-btn" onclick="openMenu()">☰</button>
         <button class="top-btn highlight" id="btnSci" onclick="toggleSci()">🔬 علمی</button>
-        <button class="top-btn" id="btnTheme" onclick="toggleTheme()">☀️</button>
+        
       </div>
       <span style="font-size: 14px; font-weight: 900; color: var(--neon-cyan);">MegaCalc 👽</span>
     </div>
@@ -106,6 +106,8 @@
   <div class="modal" id="menuModal" style="display: none;">
     <div class="modal-header"><div class="modal-title">☰ منوی مگاکلک</div><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="menu-list">
+      <div class="menu-item" onclick="openHistoryModal()"><span class="icon">🕒</span> تاریخچه محاسبات</div>
+      <div class="menu-item" onclick="toggleTheme()"><span class="icon">🌓</span> تغییر تم</div>
       
       <div class="menu-item" onclick="openMoreApps()"><span class="icon">🚀</span> برنامه‌های بیشتر ما</div>
       <div class="menu-item" onclick="openDonate()"><span class="icon">❤️</span> حمایت مالی</div>
@@ -114,11 +116,14 @@
       <div class="menu-item" onclick="openDownloadModal()"><span class="icon">📥</span> دانلود اپلیکیشن (آفلاین)</div>
       <div class="menu-item" onclick="openMoreAppsModal()"><span class="icon">🚀</span> برنامه‌های بیشتر ما</div>
     </div>
+  
   <div class="modal" id="moreAppsModal" style="display: none;">
     <div class="modal-header"><div class="modal-title">🚀 برنامه‌های بیشتر ما</div><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="more-apps-list">
-      <a href="https://cafebazaar.ir/app/ir.matinmohammadi.bodymod" class="app-link-btn bm" target="_blank">🛒 دانلود بادی‌مود از بازار</a>
-      <a href="https://cafebazaar.ir/app/ir.matinmohammadi.puzzle" class="app-link-btn pz" target="_blank">🧩 دانلود پازل هوشمند از بازار</a>
+      <a href="https://cafebazaar.ir/app/ir.matinmohammadi.bodymod" target="_blank" class="app-link-btn bm"><img src="bazar.png" style="width:24px; height:24px;"> دانلود بادی‌مود از بازار</a>
+      <a href="https://myket.ir/app/ir.matinmohammadi.bodymod" target="_blank" class="app-link-btn bm"><img src="myket.png" style="width:24px; height:24px;"> دانلود بادی‌مود از مایکت</a>
+      <a href="https://cafebazaar.ir/app/ir.matinmohammadi.puzzle" target="_blank" class="app-link-btn pz"><img src="bazar.png" style="width:24px; height:24px;"> دانلود پازل هوشمند از بازار</a>
+      <a href="https://myket.ir/app/ir.matinmohammadi.puzzle" target="_blank" class="app-link-btn pz"><img src="myket.png" style="width:24px; height:24px;"> دانلود پازل هوشمند از مایکت</a>
     </div>
   </div>
   <div class="modal" id="donateModal" style="display: none;">
@@ -164,6 +169,20 @@
   
     function openDownloadModal() { closeModal(); openModal('downloadModal'); }
     function openMoreAppsModal() { closeModal(); openModal('moreAppsModal'); }
+
+    function openHistoryModal() {
+      // تاریخچه رو از localStorage بخون و نشون بده
+      const hist = JSON.parse(localStorage.getItem('megacalc_history') || '[]');
+      if (hist.length === 0) {
+        alert('هنوز محاسبه‌ای ثبت نشده!');
+        return;
+      }
+      let msg = 'تاریخچه محاسبات:\n\n';
+      hist.slice(0, 10).forEach((item, i) => {
+        msg += `${i+1}. ${item.expr} = ${item.res}\n`;
+      });
+      alert(msg);
+    }
 </script>
 
   
