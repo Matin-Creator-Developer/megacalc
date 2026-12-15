@@ -70,15 +70,13 @@
       <div style="display: flex; gap: 5px;">
         <button class="top-btn" onclick="openMenu()">☰</button>
         <button class="top-btn highlight" id="btnSci" onclick="toggleSci()">🔬 Sci</button>
-        
+        <button class="top-btn" onclick="copyResult()">📋</button>
+        <button class="top-btn" onclick="pasteResult()">📥</button>
       </div>
       <span style="font-size: 14px; font-weight: 900; color: var(--neon-cyan);">MegaCalc 👽</span>
     </div>
     <div class="screen">
-      <div class="copy-paste-group">
-        <button class="top-btn" onclick="copyResult()">📋</button>
-        <button class="top-btn" onclick="pasteResult()">📥</button>
-      </div>
+      
       <div class="expr-text" id="exprDisplay">0</div>
       <div class="res-text" id="resDisplay">= 0</div>
       <div class="divider"></div>
@@ -104,7 +102,6 @@
       <div class="menu-item" onclick="openHistoryModal()"><span class="icon">🕒</span> Calculation History</div>
       <div class="menu-item" onclick="toggleTheme()"><span class="icon">🌓</span> Toggle Theme</div>
       
-      <div class="menu-item" onclick="openMoreApps()"><span class="icon">🚀</span> More Apps</div>
       <div class="menu-item" onclick="openDonate()"><span class="icon">❤️</span> Donate</div>
     </div>
   

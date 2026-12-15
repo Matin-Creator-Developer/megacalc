@@ -75,15 +75,13 @@
       <div style="display: flex; gap: 5px;">
         <button class="top-btn" onclick="openMenu()">☰</button>
         <button class="top-btn highlight" id="btnSci" onclick="toggleSci()">🔬 علمی</button>
-        
+        <button class="top-btn" onclick="copyResult()">📋</button>
+        <button class="top-btn" onclick="pasteResult()">📥</button>
       </div>
       <span style="font-size: 14px; font-weight: 900; color: var(--neon-cyan);">MegaCalc 👽</span>
     </div>
     <div class="screen">
-      <div class="copy-paste-group">
-        <button class="top-btn" onclick="copyResult()">📋</button>
-        <button class="top-btn" onclick="pasteResult()">📥</button>
-      </div>
+      
       <div class="expr-text" id="exprDisplay">0</div>
       <div class="res-text" id="resDisplay">= 0</div>
       <div class="divider"></div>
@@ -109,7 +107,6 @@
       <div class="menu-item" onclick="openHistoryModal()"><span class="icon">🕒</span> تاریخچه محاسبات</div>
       <div class="menu-item" onclick="toggleTheme()"><span class="icon">🌓</span> تغییر تم</div>
       
-      <div class="menu-item" onclick="openMoreApps()"><span class="icon">🚀</span> برنامه‌های بیشتر ما</div>
       <div class="menu-item" onclick="openDonate()"><span class="icon">❤️</span> حمایت مالی</div>
     </div>
   
