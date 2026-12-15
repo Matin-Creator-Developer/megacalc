@@ -161,12 +161,17 @@
     function openMoreAppsModal() { closeModal(); openModal('moreAppsModal'); }
 </script>
 
+  
   <div class="modal" id="downloadModal" style="display: none;">
     <div class="modal-header"><div class="modal-title">📥 Download Android App</div><button class="modal-close" onclick="closeModal()">✕</button></div>
     <div style="text-align:center; padding: 10px;">
       <p style="color: var(--muted); font-size: 12px; margin-bottom: 14px;">For offline usage, install the app from one of these stores:</p>
-      <a href="https://cafebazaar.ir/app/ir.matinmohammadi.megacalc" class="app-link-btn bm" target="_blank" style="margin-bottom: 8px;">🛒 Download from CafeBazaar</a>
-      <a href="https://myket.ir/app/ir.matinmohammadi.megacalc" class="app-link-btn pz" target="_blank">🛒 Download from Myket</a>
+      <a href="https://cafebazaar.ir/app/ir.matinmohammadi.megacalc" target="_blank" style="display:flex; align-items:center; justify-content:center; gap:8px; padding:12px; border-radius:12px; background:#eef6fc; color:#0f172a; text-decoration:none; font-weight:800; margin-bottom:8px;">
+        <img src="bazar.png" alt="CafeBazaar" style="width:28px; height:28px;"> Download from CafeBazaar
+      </a>
+      <a href="https://myket.ir/app/ir.matinmohammadi.megacalc" target="_blank" style="display:flex; align-items:center; justify-content:center; gap:8px; padding:12px; border-radius:12px; background:#eef6fc; color:#0f172a; text-decoration:none; font-weight:800;">
+        <img src="myket.png" alt="Myket" style="width:28px; height:28px;"> Download from Myket
+      </a>
     </div>
   </div>
 </body>
