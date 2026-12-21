@@ -640,9 +640,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 const SizedBox(height: 10),
                 _buildStoreBtn(ctx, 'بادی‌مود در مایکت', 'ir.matinmohammadi.bodymod', 'myket', 'assets/myket.png'),
                 const SizedBox(height: 10),
-                _buildStoreBtn(ctx, 'پازل هوشمند در کافه‌بازار', 'ir.matinmohammadi.puzzle', 'bazaar', 'assets/bazar.png'),
+                _buildStoreBtn(ctx, 'پازل هوشمند — به زودی... 🚧', '', '', 'assets/bazar.png', enabled: false),
                 const SizedBox(height: 10),
-                _buildStoreBtn(ctx, 'پازل هوشمند در مایکت', 'ir.matinmohammadi.puzzle', 'myket', 'assets/myket.png'),
+                _buildStoreBtn(ctx, 'پازل هوشمند — به زودی... 🚧', '', '', 'assets/myket.png', enabled: false),
                 
                 const SizedBox(height: 8),
                 TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text('بستن پنجره ✕', style: TextStyle(color: _mutedColor, fontWeight: FontWeight.w800))),
@@ -654,21 +654,24 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     );
   }
 
-  Widget _buildStoreBtn(BuildContext ctx, String title, String pkg, String store, String iconPath) {
+  Widget _buildStoreBtn(BuildContext ctx, String title, String pkg, String store, String iconPath, {bool enabled = true}) {
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
+          backgroundColor: enabled ? Colors.white : Colors.white.withOpacity(0.5),
+          foregroundColor: enabled ? Colors.black : Colors.black54,
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
-        onPressed: () => _openStore(store, pkg),
+        onPressed: enabled ? () => _openStore(store, pkg) : null,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(iconPath, width: 24, height: 24, errorBuilder: (c, e, s) => const Icon(Icons.download)),
+            Opacity(
+              opacity: enabled ? 1.0 : 0.5,
+              child: Image.asset(iconPath, width: 24, height: 24, errorBuilder: (c, e, s) => const Icon(Icons.download)),
+            ),
             const SizedBox(width: 10),
             Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
           ],
@@ -695,9 +698,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 Text('حمایت مالی', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _neonCyan)),
                 const SizedBox(height: 8),
                 Text(
-                  'این یک حمایت داوطلبانه است و در ازای آن هیچ خدمتی ارائه نمی‌شود. لطفاً توجه کنید که ۱۵ تا ۳۰ درصد مبلغ، به عنوان کارمزد توسط کافه‌بازار/مایکت کسر می‌شود.',
+                  '❤️ این یه حمایت داوطلبانه‌ست و هیچ خدمتی در ازاش ارائه نمی‌شه.\n\n📌 فقط بدون که از هر مبلغی که حمایت می‌کنی، ۱۵ تا ۳۰ درصدش به عنوان کارمزد فروشگاه کسر می‌شه و به دست ما نمی‌رسه.\n\n🙏 با این حال، همین حمایت‌های کوچیک هم برامون خیلی ارزشمنده. دمت گرم!',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11, color: _mutedColor, height: 1.6),
+                  style: TextStyle(fontSize: 12.5, color: _mutedColor, height: 1.75, fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 14),
                 _buildDonationBtn(ctx, 'حمایت ۱۰ هزار تومانی', 'donate_10k', const Color(0xFF00F5D4)),
