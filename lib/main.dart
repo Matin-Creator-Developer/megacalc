@@ -655,25 +655,37 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   }
 
   Widget _buildStoreBtn(BuildContext ctx, String title, String pkg, String store, String iconPath, {bool enabled = true}) {
+    final Color bgColor = enabled
+        ? (_isLight ? Colors.white : const Color(0xFF162035))
+        : (_isLight ? Colors.grey.shade300 : const Color(0xFF2A3140));
+    final Color fgColor = enabled
+        ? (_isLight ? Colors.black : Colors.white)
+        : (_isLight ? Colors.black54 : Colors.white54);
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: enabled ? Colors.white : Colors.white.withOpacity(0.5),
-          foregroundColor: enabled ? Colors.black : Colors.black54,
+          backgroundColor: bgColor,
+          foregroundColor: fgColor,
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          side: BorderSide(
+            color: enabled
+                ? (_isLight ? Colors.transparent : const Color(0xFF2A3140))
+                : (_isLight ? Colors.grey.shade400 : const Color(0xFF3A4150)),
+            width: 1,
+          ),
         ),
         onPressed: enabled ? () => _openStore(store, pkg) : null,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Opacity(
-              opacity: enabled ? 1.0 : 0.5,
+              opacity: enabled ? 1.0 : 0.6,
               child: Image.asset(iconPath, width: 24, height: 24, errorBuilder: (c, e, s) => const Icon(Icons.download)),
             ),
             const SizedBox(width: 10),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+            Text(title, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: fgColor)),
           ],
         ),
       ),
