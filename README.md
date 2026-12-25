@@ -1,24 +1,58 @@
-<div align="right">
-  <a href="README.fa.md">🇮🇷 نسخه فارسی (Persian)</a>
+# 👽 MegaCalc | ماشین‌حساب فضایی‌ها
+
+<div align="center">
+
+<img src="icon.png" width="150" />
+
 </div>
 
-# MegaCalc — Arbitrary-Precision Calculator 🧮⚡
+## 🌐 زبان / Language
 
-**MegaCalc** (`ir.matinmohammadi.megacalc`) is a bilingual (Persian & English) web and Android calculator built to handle arbitrarily large numbers without overflow or precision loss.
+- [🇮🇷 فارسی](README.fa.md)
+- [🇬🇧 English](README.en.md)
 
-🌐 **Live Web App:** [megacalc.matin-mohammadi.ir](https://megacalc.matin-mohammadi.ir)
+---
 
-## ✨ Key Features
-- **Arbitrary-Precision Math:** Computes massive numbers beyond standard 64-bit calculator limits.
-- **Bilingual Interface:** Full support for both Persian (`fa.index.html`) and English (`en.index.html`).
-- **Fast & Lightweight:** Instant calculation directly in the browser or Android app.
-- **Dark Mode Design:** Modern, distraction-free dark theme.
+## 📸 اسکرین‌شات‌ها / Screenshots
 
-## 🛠️ Tech Stack
-- **Web:** HTML5, CSS3, JavaScript
-- **Mobile:** Android (`ir.matinmohammadi.megacalc`)
-- **Deployment:** GitHub Pages with Cloudflare custom DNS
+<p align="center">
+  <img src="mockups/mockup1.png" width="250" />
+  <img src="mockups/mockup2.png" width="250" />
+  <img src="mockups/mockup3.png" width="250" />
+</p>
 
-## 👤 Author
-**Matin Mohammadi**  
-Portfolio: [matin-mohammadi.ir](https://matin-mohammadi.ir)
+---
+
+## 🚀 درباره مگاکلک
+
+**ماشین‌حساب فضایی‌ها (MegaCalc)** یه ماشین‌حساب علمی و نجومیِ فوق‌العاده‌ست که می‌تونه اعداد رو تا **ویجینتیلیون** (۶۴ رقم و بیشتر) محاسبه کنه، بدون اینکه از `e+` استفاده کنه!
+
+### ✨ ویژگی‌ها
+- 🔢 **دقت بی‌نهایت:** محاسبه با `BigInt` (بدون محدودیت رقم)
+- 📖 **خواندن اعداد به فارسی:** از میلیارد تا ویجینتیلیون
+- 🔬 **حالت علمی:** لگاریتم، سینوس، کسینوس، فاکتوریل، توان
+- 🕒 **تاریخچه:** ذخیره‌ی محاسبات
+- 🌙 **تم دارک/لایت:** نئونی و مدرن
+- 📋 **کپی/پیست:** انتقال سریع اعداد
+- 🌐 **نسخه وب:** [megacalc.matin-mohammadi.ir](https://megacalc.matin-mohammadi.ir)
+
+### 🛠️ تکنولوژی
+- **فرانت‌اند:** Flutter & Dart (با `BigInt`)
+- **وب:** HTML/CSS/JS
+- **بک‌اند:** Cloudflare Workers
+- **CI/CD:** GitHub Actions
+
+### 📥 دانلود
+- 🟢 **کافه‌بازار:** [megacalc](https://cafebazaar.ir/app/ir.matinmohammadi.megacalc)
+- 🔵 **مایکت:** [megacalc](https://myket.ir/app/ir.matinmohammadi.megacalc)
+
+### 👨‍💻 توسعه‌دهنده
+**متین محمدی (Matin Mohammadi)**
+- 🌐 وب‌سایت: [matin-mohammadi.ir](https://matin-mohammadi.ir)
+- 🐙 گیت‌هاب: [@Matin-Creator-Developer](https://github.com/Matin-Creator-Developer)
+
+---
+
+## 📢 کانال رسمی
+- 📱 **بله:** [@megacalc_channel](https://ble.ir/megacalc_channel)
+- ✈️ **تلگرام:** [@megacalc_channel](https://t.me/megacalc_channel)
